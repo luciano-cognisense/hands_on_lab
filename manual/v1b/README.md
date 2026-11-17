@@ -83,3 +83,9 @@ O diagnóstico também lê o slot do launcher em blocos de até 64 KiB e compara
 seu SHA-256 ao launcher aprovado. Resultado diferente exige investigação;
 mesmo o resultado igual não libera instalação, porque `otadata`, alimentação
 e retorno aos jogos ainda precisam de validação física.
+
+## Ilustrações conceituais
+
+`diagrams.mjs` apresenta o caminho da energia e o compartilhamento do GPIO48.
+São esquemas didáticos, não mostram posição, polaridade ou orientação física
+dos módulos. As fotos de montagem V1B continuam pendentes de conferência.
