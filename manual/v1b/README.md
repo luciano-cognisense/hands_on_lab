@@ -94,3 +94,7 @@ A prévia do Blink informa a fase atual, a duração da fase e o tempo total do
 ciclo. Tempos fora de 100–5.000 ms impedem o início da prévia. O estado muda
 em texto além da cor; atualizações rápidas não são anunciadas automaticamente
 por leitor de tela a cada pulso.
+
+A cor da prévia aplica a mesma divisão inteira por oito em cada canal RGB
+usada pelo firmware didático. O brilho percebido de um LED emissivo não pode
+ser reproduzido fielmente na tela; a prévia indica cor e ritmo para previsão.
