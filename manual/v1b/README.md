@@ -102,3 +102,11 @@ ser reproduzido fielmente na tela; a prévia indica cor e ritmo para previsão.
 Ao conectar a um firmware didático V1B, o site lê `blink.get` e preenche os
 três controles com os valores salvos no console. Respostas inválidas não são
 exibidas como configuração atual e impedem a habilitação do botão de salvar.
+
+## Backup local do launcher
+
+A página oferece leitura somente de `ota_0` (`0x10000`–`0x13ffff`) em blocos
+de 64 KiB e baixa os 1.245.184 bytes como arquivo local. Antes da leitura,
+confere a tabela de partições instalada com a V1B com GBSP. O conteúdo não é
+enviado a um servidor. O download ainda exige teste físico com Web Serial;
+ter um backup não libera a gravação do firmware didático.
