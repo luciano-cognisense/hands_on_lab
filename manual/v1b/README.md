@@ -110,3 +110,9 @@ de 64 KiB e baixa os 1.245.184 bytes como arquivo local. Antes da leitura,
 confere a tabela de partições instalada com a V1B com GBSP. O conteúdo não é
 enviado a um servidor. O download ainda exige teste físico com Web Serial;
 ter um backup não libera a gravação do firmware didático.
+
+O botão “Baixar backup do estado de boot” lê `0x8000` (tabela, 3 KiB) e
+`0xd000` (`otadata`, 8 KiB) e gera um único JSON local com dados em Base64,
+endereços e SHA-256. Ele exige a tabela V1B com GBSP e não altera a flash.
+O backup ainda não foi exercitado na PCB; não usar os arquivos para restauração
+sem procedimento físico validado.
