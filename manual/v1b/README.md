@@ -98,3 +98,7 @@ por leitor de tela a cada pulso.
 A cor da prévia aplica a mesma divisão inteira por oito em cada canal RGB
 usada pelo firmware didático. O brilho percebido de um LED emissivo não pode
 ser reproduzido fielmente na tela; a prévia indica cor e ritmo para previsão.
+
+Ao conectar a um firmware didático V1B, o site lê `blink.get` e preenche os
+três controles com os valores salvos no console. Respostas inválidas não são
+exibidas como configuração atual e impedem a habilitação do botão de salvar.

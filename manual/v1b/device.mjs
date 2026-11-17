@@ -69,14 +69,19 @@ export class Device {
       this.pending.clear();
     }
   }
+  async readBlink() {
+    if (!this.ready) throw new Error('Identifique um firmware compatível primeiro.');
+    const actual = await this.request('blink.get');
+    return validateBlink(actual);
+  }
   async saveBlink(value) {
     if (!this.ready) throw new Error('Identifique um firmware compatível primeiro.');
     const params = validateBlink(value);
     this.saved = null;
     const saved = await this.request('blink.set', params);
     if (saved?.persisted !== true) throw new Error('O console não confirmou a persistência.');
-    const actual = await this.request('blink.get');
-    if (!actual || Object.keys(params).some(k => actual[k] !== params[k])) throw new Error('A leitura do console diverge das escolhas enviadas.');
+    const actual = await this.readBlink();
+    if (Object.keys(params).some(k => actual[k] !== params[k])) throw new Error('A leitura do console diverge das escolhas enviadas.');
     this.saved = {params, bootId: this.info?.bootId, deviceId: this.info?.deviceId};
     return actual;
   }

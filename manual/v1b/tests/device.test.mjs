@@ -80,3 +80,9 @@ test('handshake recusa firmware de jogos mesmo na mesma porta USB',async()=>{
  const d=new Device();await assert.rejects(d.connect({requestPort:async()=>port}),/compatível/);
  assert.equal(d.ready,false);
 });
+test('leitura de Blink valida resposta do dispositivo',async()=>{
+ const d=new Device();d.ready=true;d.request=async()=>({color:'#AABBCC',onMs:700,offMs:300});
+ assert.deepEqual(await d.readBlink(),{color:'#aabbcc',onMs:700,offMs:300});
+ d.request=async()=>({color:'#aabbcc',onMs:0,offMs:300});
+ await assert.rejects(d.readBlink(),/tempos inteiros/);
+});
