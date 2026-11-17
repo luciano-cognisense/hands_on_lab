@@ -89,3 +89,8 @@ e retorno aos jogos ainda precisam de validação física.
 `diagrams.mjs` apresenta o caminho da energia e o compartilhamento do GPIO48.
 São esquemas didáticos, não mostram posição, polaridade ou orientação física
 dos módulos. As fotos de montagem V1B continuam pendentes de conferência.
+
+A prévia do Blink informa a fase atual, a duração da fase e o tempo total do
+ciclo. Tempos fora de 100–5.000 ms impedem o início da prévia. O estado muda
+em texto além da cor; atualizações rápidas não são anunciadas automaticamente
+por leitor de tela a cada pulso.
