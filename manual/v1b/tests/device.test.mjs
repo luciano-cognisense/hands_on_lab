@@ -100,3 +100,19 @@ test('mapa de 13 cores exige confirmação real',async()=>{
  d.request=async command=>command==='controls.set'?{persisted:false}:{colors};
  await assert.rejects(d.setColors(colors),/memória/);
 });
+test('mensagem do display exige persistência e leitura igual',async()=>{
+ const d=new Device();d.ready=true;d.info={capabilities:['display']};
+ d.request=async command=>command==='display.set'?{persisted:true}:{message:'OLA'};
+ assert.equal(await d.setDisplayMessage('OLA'),'OLA');
+ await assert.rejects(d.setDisplayMessage('ação'),/caracteres simples/);
+ d.request=async command=>command==='display.set'?{persisted:true}:{message:'OUTRA'};
+ await assert.rejects(d.setDisplayMessage('OLA'),/diverge/);
+});
+test('notas do som exigem dez frequências e confirmação',async()=>{
+ const d=new Device();d.ready=true;d.info={capabilities:['sound']};const notes=Array(10).fill(440);
+ d.request=async command=>command==='sound.set'?{persisted:true}:{notes};
+ assert.deepEqual(await d.setNotes(notes),notes);
+ await assert.rejects(d.setNotes([440]),/dez frequências/);
+ d.request=async command=>command==='sound.set'?{persisted:false}:{notes};
+ await assert.rejects(d.setNotes(notes),/memória/);
+});

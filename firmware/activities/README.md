@@ -1,7 +1,7 @@
-# Firmware didático V1B — protótipo 0.2.0
+# Firmware didático V1B — protótipo 0.3.0
 
 Projeto ESP-IDF 5.3.1 separado do launcher de jogos. Inicializa
-WS2812 no GPIO48, os dez botões V1B e USB Serial/JTAG. O display deve estar desconectado.
+WS2812 no GPIO48 nos modos 0–3, display SPI nos modos 4–12, áudio I2S nos modos 9–12, os dez botões V1B e USB Serial/JTAG. O display deve estar desconectado nos modos 0–3.
 Ao iniciar, lê os parâmetros NVS, mostra três pulsos e executa a atividade salva.
 Cor RGB usa ordem GRB e brilho de 1/8 neste protótipo.
 
@@ -19,7 +19,7 @@ USB, layout real e retorno ao launcher de jogos. Não gravar este protótipo
 em um console de uso sem estratégia de recuperação.
 
 Comandos USB HOL/1: `hello`, `blink.set/get`, `activity.set/get` e
-`controls.set/get`. As gravações confirmam apenas após `nvs_commit`; o site
+`controls.set/get`, `display.set/get` e `sound.set/get`. As gravações confirmam apenas após `nvs_commit`; o site
 exige leitura igual. O identificador de boot permite distinguir reconexão de
 reinício. Conferir o LED físico na bancada.
 
@@ -60,3 +60,20 @@ combinação inicial de dois botões de ação. Um segundo toque tem janela de
 100 ms para formar combo, com debounce de 30 ms. As 13 cores são salvas em
 NVS. `activity.set/get` e `controls.set/get` usam HOL/1. O display deve
 permanecer desconectado neste protótipo. Testar a janela e as cores na PCB.
+
+## Blocos Display e Som
+
+Modos 4–8: teste visual, sequência de cores por LEFT/RIGHT, texto ASCII de
+até 64 caracteres salvo em NVS, desenho de grade 32 × 24 com direcional,
+A para pintar e B para apagar, e galeria de três padrões gerados na flash
+sem SD. O display usa SPI2, MOSI 12, CLK 48, DC 47, RESET 3 e backlight 39.
+O LED WS2812 não é inicializado nesses modos; ele pode acender como ruído pelo
+clock SPI compartilhado, limitação conhecida da V1B.
+
+Modos 9–12: teste de dois tons, som por botão, piano com dez frequências
+ajustáveis e Genius com A/B/X/Y. I2S usa BCK 41, WS 42 e DATA 40.
+A amplitude digital é limitada; o volume físico deve começar baixo. Os dez
+valores de frequência são salvos em NVS. A seleção de modo também é salva,
+mas passa a valer somente após reiniciar, para evitar troca elétrica de uso
+do GPIO48 durante a execução. Display, som e comportamento do jogo requerem
+validação na PCB antes da instalação pelo navegador.
