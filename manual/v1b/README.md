@@ -116,3 +116,10 @@ O botão “Baixar backup do estado de boot” lê `0x8000` (tabela, 3 KiB) e
 endereços e SHA-256. Ele exige a tabela V1B com GBSP e não altera a flash.
 O backup ainda não foi exercitado na PCB; não usar os arquivos para restauração
 sem procedimento físico validado.
+
+## Roteiros completos do primeiro marco
+
+`activity-guides.mjs` detalha as atividades 1.1–1.4 e 2.1–2.3 com objetivo,
+materiais, previsão, evidência, explicação e solução de problemas. A atividade
+1.2 segue bloqueada. As instruções de encaixe e os indicadores do TP4056
+continuam condicionados às fotos e medições da PCB V1B.
