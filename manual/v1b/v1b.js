@@ -48,7 +48,7 @@ function activityState(id){
   if(id==='1.2') return 'Status: atividade bloqueada até validação elétrica.';
   if(id==='2.3') return 'Status: prévia disponível; gravação e resultado físico pendentes.';
   if(id.startsWith('1.') || id==='2.1' || id==='2.2') return 'Status: roteiro disponível; fotos e validação na V1B pendentes.';
-  return 'Status: roteiro planejado; firmware desta atividade ainda não disponível.';
+  return 'Status: roteiro didático disponível; firmware desta atividade ainda não disponível.';
 }
 function activityBody(a){if(guideFor(a[0]))return `${diagramFor(a[0])}<p><b>Ação prática.</b> ${a[2]}</p>${guideMarkup(a[0])}`;return `<p><b>Ação prática.</b> ${a[2]}</p><p><b>Antes de experimentar.</b> ${a[3]}</p><p><b>Observe e confirme.</b> ${a[4]}</p><p><b>Entenda.</b> ${a[5]}</p>`;}
 function guideMarkup(id){const guide=guideFor(id);if(!guide)return '';return `<div class="activity-guide"><p><b>Objetivo.</b> ${guide.objective}</p><p><b>Materiais.</b> ${guide.materials}</p><p><b>Preveja.</b> ${guide.prediction}</p><p><b>Evidência.</b> ${guide.evidence}</p><p><b>Explique.</b> ${guide.explanation}</p><p><b>Se não funcionar.</b> ${guide.troubleshooting}</p></div>`;}

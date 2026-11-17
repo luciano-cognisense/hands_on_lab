@@ -123,3 +123,10 @@ sem procedimento físico validado.
 materiais, previsão, evidência, explicação e solução de problemas. A atividade
 1.2 segue bloqueada. As instruções de encaixe e os indicadores do TP4056
 continuam condicionados às fotos e medições da PCB V1B.
+
+## Roteiros dos seis blocos
+
+`activity-guides.mjs` agora cobre todas as atividades dos seis blocos com
+objetivo, materiais, previsão, evidência, explicação e solução de problemas.
+Os blocos 3–6 são roteiro didático; seus firmwares e configuradores ainda não
+foram implementados. O percurso essencial de armazenamento continua sem SD.
