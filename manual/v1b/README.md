@@ -128,5 +128,12 @@ continuam condicionados às fotos e medições da PCB V1B.
 
 `activity-guides.mjs` agora cobre todas as atividades dos seis blocos com
 objetivo, materiais, previsão, evidência, explicação e solução de problemas.
-Os blocos 3–6 são roteiro didático; seus firmwares e configuradores ainda não
+Os blocos 4–6 são roteiro didático; seus firmwares e configuradores ainda não
 foram implementados. O percurso essencial de armazenamento continua sem SD.
+
+## Firmware do bloco Controles
+
+O firmware didático 0.2.0 implementa modos 3.1, 3.2 e 3.3, seleção de
+atividade e 13 cores persistentes. O painel do bloco 3 no site lê e grava
+essas escolhas via USB com confirmação e leitura de volta. O display não é
+inicializado; a instalação e o comportamento físico ainda exigem validação.

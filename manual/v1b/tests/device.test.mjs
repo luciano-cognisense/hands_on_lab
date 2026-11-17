@@ -86,3 +86,17 @@ test('leitura de Blink valida resposta do dispositivo',async()=>{
  d.request=async()=>({color:'#aabbcc',onMs:0,offMs:300});
  await assert.rejects(d.readBlink(),/tempos inteiros/);
 });
+test('seleção de atividade exige persistência e leitura correspondente',async()=>{
+ const d=new Device();d.ready=true;d.info={capabilities:['controls']};
+ d.request=async command=>command==='activity.set'?{persisted:true}:{mode:3};
+ assert.deepEqual(await d.setActivity(3),{mode:3});
+ d.request=async command=>command==='activity.set'?{persisted:true}:{mode:2};
+ await assert.rejects(d.setActivity(3),/diverge/);
+});
+test('mapa de 13 cores exige confirmação real',async()=>{
+ const d=new Device();d.ready=true;d.info={capabilities:['controls']};const colors=Array(13).fill('#abcdef');
+ d.request=async command=>command==='controls.set'?{persisted:true}:{colors};
+ assert.deepEqual(await d.setColors(colors),colors);
+ d.request=async command=>command==='controls.set'?{persisted:false}:{colors};
+ await assert.rejects(d.setColors(colors),/memória/);
+});

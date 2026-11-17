@@ -3,7 +3,7 @@ export async function inspectPackage(fetcher = fetch) {
   const response = await fetcher(new URL('manifest.json', base), {cache: 'no-store'});
   if (!response.ok) throw new Error('Pacote de instalação indisponível.');
   const manifest = await response.json();
-  if (manifest.chip !== 'ESP32-S3' || manifest.version !== '0.1.0' || !Array.isArray(manifest.parts) || manifest.parts.length !== 1 || !/^[0-9a-f]{64}$/.test(manifest.partitionTableSha256)) throw new Error('Manifesto incompatível.');
+  if (manifest.chip !== 'ESP32-S3' || manifest.version !== '0.2.0' || !Array.isArray(manifest.parts) || manifest.parts.length !== 1 || !/^[0-9a-f]{64}$/.test(manifest.partitionTableSha256)) throw new Error('Manifesto incompatível.');
   const paths = ['hol_activities.bin'];
   const offsets = [0x10000];
   const limits = [0x130000];

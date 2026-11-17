@@ -1,8 +1,8 @@
-# Firmware didático V1B — protótipo 0.1.0
+# Firmware didático V1B — protótipo 0.2.0
 
-Projeto ESP-IDF 5.3.1 separado do launcher de jogos. Inicializa somente
-WS2812 no GPIO48 e USB Serial/JTAG. O display deve estar desconectado.
-Ao iniciar, lê os parâmetros NVS, mostra três pulsos e executa Blink.
+Projeto ESP-IDF 5.3.1 separado do launcher de jogos. Inicializa
+WS2812 no GPIO48, os dez botões V1B e USB Serial/JTAG. O display deve estar desconectado.
+Ao iniciar, lê os parâmetros NVS, mostra três pulsos e executa a atividade salva.
 Cor RGB usa ordem GRB e brilho de 1/8 neste protótipo.
 
 O layout de build agora reproduz a tabela V1B **com GBSP**. A imagem do
@@ -18,9 +18,10 @@ O pacote permanece bloqueado para instalação até validação de alimentação
 USB, layout real e retorno ao launcher de jogos. Não gravar este protótipo
 em um console de uso sem estratégia de recuperação.
 
-Comandos USB HOL/1: `hello`, `blink.set` e `blink.get`. `blink.set` confirma
-apenas após `nvs_commit`; o site exige leitura igual. O identificador de boot
-permite distinguir reconexão de reinício. Conferir o LED físico na bancada.
+Comandos USB HOL/1: `hello`, `blink.set/get`, `activity.set/get` e
+`controls.set/get`. As gravações confirmam apenas após `nvs_commit`; o site
+exige leitura igual. O identificador de boot permite distinguir reconexão de
+reinício. Conferir o LED físico na bancada.
 
 O encoder RMT veio do exemplo `led_strip` do ESP-IDF 5.3.1, com avisos de
 licença preservados.
@@ -48,3 +49,14 @@ com o slot `0x10000` da imagem final V1B com GBSP, SHA-256 da imagem completa
 `2541189a2ad8a917fb9d775107c92ffc2ee8cabae4f59e1ba592230e8d4f2c24`.
 O pacote de retorno também permanece desabilitado: requer diagnóstico físico
 de `otadata` e da configuração de boot antes de qualquer gravação.
+
+## Bloco Controles
+
+Modos persistentes: 0 Blink, 1 sorteio de cores a cada toque, 2 cores por
+botão, 3 combinações com prioridade. Todos os dez botões usam pull-up e nível
+baixo. GPIOs: LEFT 4, DOWN 6, UP 7, RIGHT 21, A 14, B 15, SELECT 16,
+START 17, Y 18, X 8. MENU é SELECT+UP; OPTION é SELECT+DOWN. A+B é a
+combinação inicial de dois botões de ação. Um segundo toque tem janela de
+100 ms para formar combo, com debounce de 30 ms. As 13 cores são salvas em
+NVS. `activity.set/get` e `controls.set/get` usam HOL/1. O display deve
+permanecer desconectado neste protótipo. Testar a janela e as cores na PCB.

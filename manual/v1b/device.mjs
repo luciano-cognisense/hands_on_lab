@@ -98,6 +98,30 @@ export class Device {
     this.saved = null;
     return actual;
   }
+  async setActivity(mode) {
+    if (!this.ready || !this.info?.capabilities?.includes('controls')) throw new Error('Firmware de Controles V1B não identificado.');
+    if (!Number.isInteger(mode) || mode < 0 || mode > 3) throw new Error('Atividade inválida.');
+    const saved=await this.request('activity.set',{mode});
+    if(saved?.persisted!==true) throw new Error('Atividade não confirmada na memória.');
+    const actual=await this.request('activity.get');
+    if(actual?.mode!==mode) throw new Error('Atividade lida diverge da escolha.');
+    return actual;
+  }
+  async getColors(){
+    if (!this.ready || !this.info?.capabilities?.includes('controls')) throw new Error('Firmware de Controles V1B não identificado.');
+    const actual=await this.request('controls.get');
+    if(!Array.isArray(actual?.colors) || actual.colors.length!==13 || actual.colors.some(c=>!/^#[0-9a-f]{6}$/i.test(c))) throw new Error('Mapa de cores inválido.');
+    return actual.colors.map(c=>c.toLowerCase());
+  }
+  async setColors(colors){
+    if(!Array.isArray(colors)||colors.length!==13||colors.some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw new Error('Defina as 13 cores.');
+    const normalized=colors.map(c=>c.toLowerCase());
+    const saved=await this.request('controls.set',{colors:normalized});
+    if(saved?.persisted!==true)throw new Error('Cores não confirmadas na memória.');
+    const actual=await this.getColors();
+    if(actual.some((c,i)=>c!==normalized[i]))throw new Error('Cores lidas divergem das escolhas.');
+    return actual;
+  }
   async close() {
     this.ready = false;
     if (this.reader) { await this.reader.cancel().catch(() => {}); await this.readTask; this.reader.releaseLock(); }
