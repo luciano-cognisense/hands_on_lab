@@ -25,6 +25,6 @@ out.mkdir(parents=True, exist_ok=True)
 parts = [part for part in parts if part['offset'] == 0x10000]
 for part in parts:
     shutil.copyfile(build / 'hol_activities.bin', out / part['path'])
-manifest = {'name': 'Hands On Lab activities', 'version': '0.3.0', 'chip': 'ESP32-S3', 'flashSize': 16777216, 'installationEnabled': False, 'reason': 'Aguardando validação de alimentação, USB e transição do layout de jogos.', 'parts': parts, 'partitionTableSha256': hashlib.sha256((build / 'partition_table/partition-table.bin').read_bytes()).hexdigest(), 'requiredLayout': 'v1b-with-gbsp', 'replaces': 'launcher ota_0'}
+manifest = {'name': 'Hands On Lab activities', 'version': '0.3.1', 'chip': 'ESP32-S3', 'flashSize': 16777216, 'installationEnabled': False, 'reason': 'Aguardando validação de alimentação, USB e transição do layout de jogos.', 'parts': parts, 'partitionTableSha256': hashlib.sha256((build / 'partition_table/partition-table.bin').read_bytes()).hexdigest(), 'requiredLayout': 'v1b-with-gbsp', 'replaces': 'launcher ota_0'}
 (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 print(f'Packaged {len(parts)} parts; installation remains disabled.')

@@ -38,7 +38,7 @@ export class Device {
     if (!this.writer) throw new Error('Conecte o console primeiro.');
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('O console não confirmou o comando.')); }, 5000);
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('O console não respondeu pela porta selecionada. Confira se ela é “USB Single Serial” e se o firmware didático 0.3.1 está instalado.')); }, 5000);
       this.pending.set(id, {resolve, reject, timer});
       this.writer.write(new TextEncoder().encode(JSON.stringify({protocol: 1, id, command, params}) + '\n'))
         .catch(error => { clearTimeout(timer); this.pending.delete(id); reject(error); });

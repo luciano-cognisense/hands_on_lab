@@ -140,7 +140,7 @@ inicializado; a instalação e o comportamento físico ainda exigem validação.
 
 ## Firmware dos blocos Display e Som
 
-O firmware didático 0.3.0 acrescenta os modos 4–12 e painéis para selecionar
+O firmware didático 0.3.1 acrescenta os modos 4–12 e painéis para selecionar
 atividade, mensagem e notas. A seleção de modo exige reiniciar. O painel
 confere as gravações pela leitura do console. A galeria usa padrões internos
 sem cartão SD. Essas atividades ainda não foram testadas na PCB V1B.

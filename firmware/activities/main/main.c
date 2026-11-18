@@ -8,6 +8,7 @@
 #include "driver/gpio.h"
 #include "controls.h"
 #include "driver/usb_serial_jtag.h"
+#include "driver/uart.h"
 #include "esp_timer.h"
 #include "esp_random.h"
 #include "esp_mac.h"
@@ -64,14 +65,14 @@ static void pixel(bool lit) {
     ESP_ERROR_CHECK(rmt_transmit(channel,encoder,grb,sizeof(grb),&tx));
     ESP_ERROR_CHECK(rmt_tx_wait_all_done(channel,100));
 }
-static void command(char *line) {
+static void command(char *line, bool from_uart) {
     cJSON *req=cJSON_Parse(line); if (!req) return;
     cJSON *id=cJSON_GetObjectItemCaseSensitive(req,"id"), *protocol=cJSON_GetObjectItemCaseSensitive(req,"protocol"), *cmd=cJSON_GetObjectItemCaseSensitive(req,"command");
     if (!cJSON_IsNumber(id)) { cJSON_Delete(req); return; }
     cJSON *reply=cJSON_CreateObject(), *result=NULL; const char *error=NULL;
     cJSON_AddNumberToObject(reply,"protocol",1); cJSON_AddNumberToObject(reply,"id",id->valuedouble);
     if (!cJSON_IsNumber(protocol) || protocol->valuedouble!=1 || !cJSON_IsString(cmd)) error="Invalid protocol";
-    else if (!strcmp(cmd->valuestring,"hello")) result=cJSON_Parse("{\"protocol\":1,\"firmware\":\"hol-activities\",\"board\":\"v1b\",\"version\":\"0.3.0\",\"capabilities\":[\"blink\",\"controls\",\"display\",\"sound\"]}");
+    else if (!strcmp(cmd->valuestring,"hello")) result=cJSON_Parse("{\"protocol\":1,\"firmware\":\"hol-activities\",\"board\":\"v1b\",\"version\":\"0.3.1\",\"capabilities\":[\"blink\",\"controls\",\"display\",\"sound\"]}");
     else if (!strcmp(cmd->valuestring,"blink.get")) {
         result=cJSON_CreateObject(); cJSON_AddStringToObject(result,"color",blink.color); cJSON_AddNumberToObject(result,"onMs",blink.on_ms); cJSON_AddNumberToObject(result,"offMs",blink.off_ms);
     } else if (!strcmp(cmd->valuestring,"blink.set")) {
@@ -112,7 +113,7 @@ static void command(char *line) {
     cJSON_AddBoolToObject(reply,"ok",!error);
     if(error) cJSON_AddStringToObject(reply,"error",error); else cJSON_AddItemToObject(reply,"result",result);
     char *output=cJSON_PrintUnformatted(reply);
-    if(output) { usb_serial_jtag_write_bytes(output,strlen(output),pdMS_TO_TICKS(100)); usb_serial_jtag_write_bytes("\n",1,pdMS_TO_TICKS(100)); free(output); }
+    if(output) { if(from_uart){uart_write_bytes(UART_NUM_0,output,strlen(output));uart_write_bytes(UART_NUM_0,"\n",1);}else{usb_serial_jtag_write_bytes(output,strlen(output),pdMS_TO_TICKS(100));usb_serial_jtag_write_bytes("\n",1,pdMS_TO_TICKS(100));}free(output); }
     cJSON_Delete(reply); cJSON_Delete(req);
 }
 void app_main(void) {
@@ -151,7 +152,11 @@ void app_main(void) {
         if(mode==12){for(int i=0;i<16;i++)genius[i]=esp_random()%4;genius_play();}
     }
     usb_serial_jtag_driver_config_t usb=USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
-    char line[512]; size_t used=0; bool discard=false, lit=false; int64_t deadline=0;uint16_t raw=0,stable=0;int64_t changed=0;int selected=-1;
+    uart_config_t serial={.baud_rate=115200,.data_bits=UART_DATA_8_BITS,.parity=UART_PARITY_DISABLE,.stop_bits=UART_STOP_BITS_1,.flow_ctrl=UART_HW_FLOWCTRL_DISABLE,.source_clk=UART_SCLK_DEFAULT};
+    ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0,2048,2048,0,NULL,0));
+    ESP_ERROR_CHECK(uart_param_config(UART_NUM_0,&serial));
+    ESP_ERROR_CHECK(uart_set_pin(UART_NUM_0,43,44,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE));
+    char line[2][512]; size_t used[2]={0,0}; bool discard[2]={false,false}, lit=false; int64_t deadline=0;uint16_t raw=0,stable=0;int64_t changed=0;int selected=-1;
     while(true) {
         int64_t now=esp_timer_get_time();
         if(mode==HOL_BLINK){if(now>=deadline){lit=!lit;pixel(lit);deadline=now+(int64_t)(lit?blink.on_ms:blink.off_ms)*1000;}}
@@ -175,7 +180,9 @@ void app_main(void) {
                 if(choice<0 || mode!=HOL_COMBOS || now-changed>=100000){selected=choice;if(choice>=0){shown_color=mode==HOL_RANDOM?hol_random_color(esp_random()):colors[choice];pixel(true);}else if(mode!=HOL_RANDOM){shown_color=0;pixel(false);}}
             }
         }
-        char ch; int count=usb_serial_jtag_read_bytes(&ch,1,pdMS_TO_TICKS(10));
-        if(count==1){if(ch=='\n'){if(!discard){line[used]=0;command(line);}used=0;discard=false;}else if(used<sizeof(line)-1 && !discard)line[used++]=ch;else discard=true;}
+        for(int source=0;source<2;source++){
+            char ch;int count=source==0?usb_serial_jtag_read_bytes(&ch,1,pdMS_TO_TICKS(1)):uart_read_bytes(UART_NUM_0,&ch,1,0);
+            if(count==1){if(ch=='\n'){if(!discard[source]){line[source][used[source]]=0;command(line[source],source==1);}used[source]=0;discard[source]=false;}else if(used[source]<sizeof(line[source])-1&&!discard[source])line[source][used[source]++]=ch;else discard[source]=true;}
+        }
     }
 }

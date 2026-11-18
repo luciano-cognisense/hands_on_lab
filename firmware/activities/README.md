@@ -1,4 +1,4 @@
-# Firmware didático V1B — protótipo 0.3.0
+# Firmware didático V1B — protótipo 0.3.1
 
 Projeto ESP-IDF 5.3.1 separado do launcher de jogos. Inicializa
 WS2812 no GPIO48 nos modos 0–3, display SPI nos modos 4–12, áudio I2S nos modos 9–12, os dez botões V1B e USB Serial/JTAG. O display deve estar desconectado nos modos 0–3.
@@ -22,6 +22,11 @@ Comandos USB HOL/1: `hello`, `blink.set/get`, `activity.set/get` e
 `controls.set/get`, `display.set/get` e `sound.set/get`. As gravações confirmam apenas após `nvs_commit`; o site
 exige leitura igual. O identificador de boot permite distinguir reconexão de
 reinício. Conferir o LED físico na bancada.
+
+O protocolo HOL/1 é atendido tanto pelo USB Serial/JTAG nativo quanto pela
+UART0 (TX GPIO43, RX GPIO44, 115200 baud) ligada à ponte USB serial WCH do
+ESP32-S3 DevKit usado na bancada. A versão 0.3.0 respondia apenas na interface
+nativa, enquanto a porta de gravação vista no Mac era a ponte WCH.
 
 O encoder RMT veio do exemplo `led_strip` do ESP-IDF 5.3.1, com avisos de
 licença preservados.
