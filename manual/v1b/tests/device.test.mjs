@@ -80,6 +80,11 @@ test('handshake recusa firmware de jogos mesmo na mesma porta USB',async()=>{
  const d=new Device();await assert.rejects(d.connect({requestPort:async()=>port}),/compatível/);
  assert.equal(d.ready,false);
 });
+test('cancelamento do seletor USB mostra instrução clara e permite tentar novamente',async()=>{
+ const d=new Device();
+ await assert.rejects(d.connect({requestPort:async()=>{throw new DOMException('No port selected by the user.','NotFoundError');}}),/escolha “USB Single Serial”/);
+ assert.equal(d.port,undefined);
+});
 test('leitura de Blink valida resposta do dispositivo',async()=>{
  const d=new Device();d.ready=true;d.request=async()=>({color:'#AABBCC',onMs:700,offMs:300});
  assert.deepEqual(await d.readBlink(),{color:'#aabbcc',onMs:700,offMs:300});

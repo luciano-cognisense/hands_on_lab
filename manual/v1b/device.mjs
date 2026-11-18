@@ -11,7 +11,14 @@ export class Device {
   async connect(serial = globalThis.navigator?.serial) {
     if (!serial) throw new Error('Este navegador não oferece comunicação USB serial.');
     if (this.port) throw new Error('Já existe uma conexão aberta.');
-    this.port = await serial.requestPort();
+    try {
+      this.port = await serial.requestPort();
+    } catch (error) {
+      if (error?.name === 'NotFoundError') {
+        throw new Error('Nenhuma porta foi selecionada. Clique em Conectar novamente e escolha “USB Single Serial” na janela do navegador.');
+      }
+      throw error;
+    }
     try {
       await this.port.open({baudRate: 115200});
       this.writer = this.port.writable.getWriter();
