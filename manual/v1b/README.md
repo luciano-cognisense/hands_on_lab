@@ -152,3 +152,8 @@ atividade, envia mensagem para NVS, lê mensagem composta no console e informa
 presença do SD. O percurso essencial funciona sem cartão. A leitura opcional
 de `/sd/test.txt` exige cartão FAT preparado. O site compara a leitura após
 salvar; a confirmação após reiniciar precisa ser observada na PCB.
+
+O botão “Diagnóstico final de software” lê identificação, modo ativo e
+selecionado, Blink, mapa de cores, mensagem do display, notas, mensagens de
+armazenamento e estado de verificação do SD. Ele não grava parâmetros nem
+substitui a observação física de LED, botões, tela, áudio e alimentação.

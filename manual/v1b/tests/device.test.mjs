@@ -97,6 +97,8 @@ test('seleção de atividade exige persistência e leitura correspondente',async
  assert.deepEqual(await d.setActivity(3),{mode:3});
  d.request=async command=>command==='activity.set'?{persisted:true}:{mode:2};
  await assert.rejects(d.setActivity(3),/diverge/);
+ d.request=async command=>command==='activity.set'?{persisted:true}:{mode:17};
+ assert.equal((await d.setActivity(17)).mode,17);
 });
 test('mapa de 13 cores exige confirmação real',async()=>{
  const d=new Device();d.ready=true;d.info={capabilities:['controls']};const colors=Array(13).fill('#abcdef');

@@ -38,7 +38,7 @@ export class Device {
     if (!this.writer) throw new Error('Conecte o console primeiro.');
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('O console não respondeu pela porta selecionada. Confira se ela é “USB Single Serial” e se o firmware didático 0.3.1 está instalado.')); }, 5000);
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('O console não respondeu pela porta selecionada. Confira se ela é “USB Single Serial” e se o firmware didático com UART0 está instalado.')); }, 5000);
       this.pending.set(id, {resolve, reject, timer});
       this.writer.write(new TextEncoder().encode(JSON.stringify({protocol: 1, id, command, params}) + '\n'))
         .catch(error => { clearTimeout(timer); this.pending.delete(id); reject(error); });
@@ -107,7 +107,7 @@ export class Device {
   }
   async setActivity(mode) {
     if (!this.ready || !this.info?.capabilities?.includes('controls')) throw new Error('Firmware de Controles V1B não identificado.');
-    if (!Number.isInteger(mode) || mode < 0 || mode > 12) throw new Error('Atividade inválida.');
+    if (!Number.isInteger(mode) || mode < 0 || mode > 17) throw new Error('Atividade inválida.');
     const saved=await this.request('activity.set',{mode});
     if(saved?.persisted!==true) throw new Error('Atividade não confirmada na memória.');
     const actual=await this.request('activity.get');
