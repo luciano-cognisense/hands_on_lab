@@ -128,8 +128,8 @@ continuam condicionados às fotos e medições da PCB V1B.
 
 `activity-guides.mjs` agora cobre todas as atividades dos seis blocos com
 objetivo, materiais, previsão, evidência, explicação e solução de problemas.
-O bloco 6 é roteiro didático; seu firmware e configurador ainda não
-foram implementados. O percurso essencial de armazenamento continua sem SD.
+O bloco 6 dispõe de firmware e painel protótipos; a validação física ainda
+está pendente. O percurso essencial de armazenamento continua sem SD.
 
 ## Firmware do bloco Controles
 
@@ -140,7 +140,15 @@ inicializado; a instalação e o comportamento físico ainda exigem validação.
 
 ## Firmware dos blocos Display e Som
 
-O firmware didático 0.3.1 acrescenta os modos 4–12 e painéis para selecionar
+O firmware didático acrescentou os modos 4–12 e painéis para selecionar
 atividade, mensagem e notas. A seleção de modo exige reiniciar. O painel
 confere as gravações pela leitura do console. A galeria usa padrões internos
 sem cartão SD. Essas atividades ainda não foram testadas na PCB V1B.
+
+## Firmware do bloco Armazenamento
+
+O firmware didático 0.4.0 inclui modos 13–17. O painel do bloco 6 seleciona
+atividade, envia mensagem para NVS, lê mensagem composta no console e informa
+presença do SD. O percurso essencial funciona sem cartão. A leitura opcional
+de `/sd/test.txt` exige cartão FAT preparado. O site compara a leitura após
+salvar; a confirmação após reiniciar precisa ser observada na PCB.

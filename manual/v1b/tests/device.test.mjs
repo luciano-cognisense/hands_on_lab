@@ -121,3 +121,11 @@ test('notas do som exigem dez frequências e confirmação',async()=>{
  d.request=async command=>command==='sound.set'?{persisted:false}:{notes};
  await assert.rejects(d.setNotes(notes),/memória/);
 });
+test('mensagem do site em armazenamento exige confirmação e leitura igual',async()=>{
+ const d=new Device();d.ready=true;d.info={capabilities:['storage']};
+ const data={siteMessage:'OLA',consoleMessage:'ABC',sdChecked:false,sdPresent:false,sdText:''};
+ d.request=async command=>command==='storage.site.set'?{persisted:true}:data;
+ assert.equal((await d.saveSiteMessage('OLA')).siteMessage,'OLA');
+ d.request=async command=>command==='storage.site.set'?{persisted:true}:{...data,siteMessage:'OUTRA'};
+ await assert.rejects(d.saveSiteMessage('OLA'),/diverge/);
+});

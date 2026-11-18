@@ -1,4 +1,4 @@
-# Firmware didático V1B — protótipo 0.3.1
+# Firmware didático V1B — protótipo 0.4.0
 
 Projeto ESP-IDF 5.3.1 separado do launcher de jogos. Inicializa
 WS2812 no GPIO48 nos modos 0–3, display SPI nos modos 4–12, áudio I2S nos modos 9–12, os dez botões V1B e USB Serial/JTAG. O display deve estar desconectado nos modos 0–3.
@@ -82,3 +82,16 @@ valores de frequência são salvos em NVS. A seleção de modo também é salva,
 mas passa a valer somente após reiniciar, para evitar troca elétrica de uso
 do GPIO48 durante a execução. Display, som e comportamento do jogo requerem
 validação na PCB antes da instalação pelo navegador.
+
+## Bloco Armazenamento
+
+Modos 13–17: conteúdo interno, SD opcional, comparação de origens, mensagem
+site → console e composição console → site. As duas mensagens são armazenadas
+em NVS com confirmação de commit; `storage.get` lê ambas, presença do SD e
+até 64 caracteres de `/sd/test.txt`. `storage.site.set` salva a mensagem do
+site. No modo 17, LEFT/RIGHT escolhem letras, UP/DOWN avançam cinco letras,
+A acrescenta, B apaga e START salva a mensagem composta. O site a lê por
+`storage.get`. Sem cartão SD, o conteúdo interno e a troca USB permanecem
+funcionais. SD usa SPI3_HOST, MISO 9, MOSI 11, CLK 13 e CS 10. O módulo e o
+cartão devem ser conectados com a alimentação desligada. Montagem e
+persistência física ainda não foram verificadas na PCB.

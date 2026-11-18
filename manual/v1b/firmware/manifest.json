@@ -1,6 +1,6 @@
 {
   "name": "Hands On Lab activities",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "chip": "ESP32-S3",
   "flashSize": 16777216,
   "installationEnabled": false,
@@ -9,8 +9,8 @@
     {
       "path": "hol_activities.bin",
       "offset": 65536,
-      "size": 364144,
-      "sha256": "dc9c0439a4196e82201963ed26bfffac96ca248f4d4a20ed8457c2e8271f536b"
+      "size": 416672,
+      "sha256": "cab93bce55c12389682dd5de58a1f9478915faa2be47f65f456b261d96f82c42"
     }
   ],
   "partitionTableSha256": "9e23bc8c7275814221963f06cae955022bd76fc9faa35822e61e4764b53ec24a",

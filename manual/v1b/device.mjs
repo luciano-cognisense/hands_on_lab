@@ -157,6 +157,21 @@ export class Device {
     if(actual.some((c,i)=>c!==normalized[i]))throw new Error('Cores lidas divergem das escolhas.');
     return actual;
   }
+  async readStorage(){
+    if (!this.ready || !this.info?.capabilities?.includes('storage')) throw new Error('Firmware de Armazenamento V1B não identificado.');
+    const data=await this.request('storage.get');
+    if(!data||typeof data.siteMessage!=='string'||typeof data.consoleMessage!=='string'||typeof data.sdChecked!=='boolean'||typeof data.sdPresent!=='boolean'||typeof data.sdText!=='string'||[data.siteMessage,data.consoleMessage,data.sdText].some(v=>v.length>64))throw new Error('Resposta de armazenamento inválida.');
+    return data;
+  }
+  async saveSiteMessage(message){
+    if(typeof message!=='string'||message.length>64||/[^ -~]/.test(message))throw new Error('Use até 64 caracteres simples.');
+    if (!this.ready || !this.info?.capabilities?.includes('storage')) throw new Error('Firmware de Armazenamento V1B não identificado.');
+    const saved=await this.request('storage.site.set',{message});
+    if(saved?.persisted!==true)throw new Error('Mensagem não confirmada na memória.');
+    const actual=await this.readStorage();
+    if(actual.siteMessage!==message)throw new Error('Mensagem lida diverge da escolha.');
+    return actual;
+  }
   async close() {
     this.ready = false;
     if (this.reader) { await this.reader.cancel().catch(() => {}); await this.readTask; this.reader.releaseLock(); }
