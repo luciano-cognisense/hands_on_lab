@@ -13,6 +13,18 @@ def R(d,x,y,w,h,fill=None,outline=None,r=0):
     d.rounded_rectangle([x,y,x+w-1,y+h-1],radius=r,fill=fill,outline=outline)
 def txt(d,x,y,t,f,c=INK,a='la'): d.text((x,y),t,font=f,fill=c,anchor=a)
 def load(n): return Image.open(ART/n).convert('RGB')
+# cores base dos blocos (manual/v1b/v1b.js). INK_C: versao escurecida para texto em fundo claro.
+BC=[(108,77,217),(40,120,212),(48,164,108),(242,184,36),(239,123,50),(217,79,138)]
+INK_C=[tuple(int(v*f) for v in c) for c,f in zip(BC,(1,.9,.72,.6,.72,.85))]
+ON_C=[WHITE,WHITE,WHITE,INK,INK,WHITE]
+def recolor(im,c):   # troca os detalhes laranja da moldura pela cor do bloco
+    px=[]
+    for r,g,b in im.getdata():
+        if r>g+40 and r>b+40:
+            a=min(1.0,(r-b)/150)
+            px.append(tuple(int(PAPER[k]*(1-a)+c[k]*a) for k in range(3)))
+        else: px.append((r,g,b))
+    im.putdata(px); return im
 def key(n):
     im=Image.open(ART/n).convert('RGBA')
     px=list(im.getdata())
@@ -25,6 +37,7 @@ def button(im,d,kind,x,y=218):
     im.paste(g,(x,y),g)
 # icones em traco, no estilo da arte do splash (grade 100x70)
 def icon(kind,w,h):
+    AM=BC[[b[0] for b in BLOCKS].index(kind)]
     k=8; im=Image.new('RGB',(100*k,70*k),WHITE); d=ImageDraw.Draw(im); W=int(3*k)
     P=lambda *v:[x*k for x in v]
     rr=lambda b,r=4,fill=None,c=INK: d.rounded_rectangle(P(*b),radius=r*k,outline=c,width=W,fill=fill)
@@ -65,10 +78,11 @@ BLOCKS=[('energia','ENERGIA','ENERGIA',['Acionar a chave','Comparar brilhos','Ca
  ('arquivos','ARMAZENAMENTO','ARQUIVOS',['Conteúdo interno','Cartão SD','Comparar origens','Do site ao console','Do console ao site'],['Para voltar,','segure','SELECT+START'])]
 RUNS=[False,False,False,True,True,True]
 def card(i):
-    im=load('pilot_snes.png'); d=ImageDraw.Draw(im)
-    R(d,250,10,60,18,fill=PAPER); txt(d,304,14,'BLOCOS',F(9),OR,'ra')
+    im=recolor(load('pilot_snes.png'),BC[i]); d=ImageDraw.Draw(im)
+    R(d,250,10,60,18,fill=PAPER); txt(d,304,14,'BLOCOS',F(9),INK_C[i],'ra')
     R(d,75,45,170,137,fill=WHITE,r=6)
     k,name,_,acts,_=BLOCKS[i]
+    R(d,75,40,170,6,fill=PAPER); R(d,75,45,170,137,fill=WHITE,r=6); R(d,135,42,50,5,fill=BC[i],r=2)
     txt(d,86,53,'BLOCO %d'%(i+1),F(9),GRAY)
     im.paste(icon(k,116,81),(102,65))
     txt(d,160,155,name,F(15 if len(name)<12 else 13),a='mm')
@@ -79,9 +93,9 @@ def card(i):
     return im
 def listbg(i):
     im,d=canvas(); k,_,short,acts,hint=BLOCKS[i]
-    txt(d,16,11,'HANDS ON LAB',F(11)); txt(d,304,11,short,F(11),OR,'ra'); R(d,16,31,288,1,fill=RULE)
+    txt(d,16,11,'HANDS ON LAB',F(11)); txt(d,304,11,short,F(11),INK_C[i],'ra'); R(d,16,30,288,3,fill=BC[i])
     txt(d,16,42,'ATIVIDADES',F(11))
-    R(d,205,72,99,118,fill=WHITE,outline=RULE); im.paste(icon(k,84,59),(213,80))
+    R(d,205,72,99,118,fill=WHITE,outline=RULE); R(d,205,72,99,4,fill=BC[i]); im.paste(icon(k,84,59),(213,80))
     for n,t in enumerate(hint): txt(d,254,152+n*13,t,F(10,False),a='mm')
     R(d,16,211,288,1,fill=RULE)
     if RUNS[i]:
@@ -92,13 +106,13 @@ def listbg(i):
     return im
 def row(i,j,sel):
     im,d=canvas(186,21)
-    if sel: R(d,0,0,185,21,fill=WHITE,outline=RULE); R(d,0,0,3,21,fill=OR)
+    if sel: R(d,0,0,185,21,fill=WHITE,outline=RULE); R(d,0,0,4,21,fill=BC[i])
     txt(d,11,5,'%d.%d  %s'%(i+1,j+1,BLOCKS[i][3][j]),F(11,False))
     return im
 def tag(t,c,sel):
     im,d=canvas(52,13,WHITE if sel else PAPER); txt(d,51,1,t,F(9),c,'ra'); return im
-def badge(t,c):
-    im,d=canvas(48,14,WHITE); R(d,0,0,48,14,fill=c,r=7); txt(d,24,7,t,F(8 if len(t)<8 else 7),WHITE,'mm'); return im
+def badge(t,c,fg):
+    im,d=canvas(48,14,WHITE); R(d,0,0,48,14,fill=c,r=7); txt(d,24,7,t,F(8 if len(t)<8 else 7),fg,'mm'); return im
 def count(n,m):
     im,d=canvas(60,14); txt(d,59,2,'%d DE %d'%(n,m),F(10,False),a='ra'); return im
 sprites=[('splash',load('splash.png'))]
@@ -106,15 +120,15 @@ sprites+=[('card%d'%i,card(i)) for i in range(6)]
 sprites+=[('list%d'%i,listbg(i)) for i in range(6)]
 rows=[(i,j) for i in range(6) for j in range(len(BLOCKS[i][3]))]
 sprites+=[('row%d_%d'%(n,s),row(i,j,s)) for n,(i,j) in enumerate(rows) for s in (0,1)]
-sprites+=[('done%d'%s,tag('FEITA',GREEN,s)) for s in (0,1)]+[('next%d'%s,tag('PRÓXIMA',OR,s)) for s in (0,1)]
-sprites+=[('badge_next',badge('PRÓXIMO',OR)),('badge_done',badge('COMPLETO',GREEN))]
+sprites+=[('done%d'%s,tag('FEITA',GREEN,s)) for s in (0,1)]+[('next%d_%d'%(b,s),tag('PRÓXIMA',INK_C[b],s)) for b in range(6) for s in (0,1)]
+sprites+=[('badge_next%d'%b,badge('PRÓXIMO',BC[b],ON_C[b])) for b in range(6)]+[('badge_done',badge('COMPLETO',GREEN,WHITE))]
 sprites+=[('count%d_%d'%(n,m),count(n,m)) for m in (3,4,5) for n in range(m+1)]
 # paleta unica: cores fixas (desenhadas pelo codigo) + 248 tiradas das artes
-fixed=[PAPER,WHITE,AM,RULE,OR]
+fixed=[PAPER,WHITE,AM,RULE,OR]+BC
 W=320; H=sum(s.height for _,s in sprites)
 sheet=Image.new('RGB',(W,H),PAPER); y=0
 for _,s in sprites: sheet.paste(s,(0,y)); y+=s.height
-q=sheet.quantize(250,method=Image.MEDIANCUT,dither=Image.NONE).getpalette()[:250*3]
+q=sheet.quantize(244,method=Image.MEDIANCUT,dither=Image.NONE).getpalette()[:244*3]
 pal=list(fixed)+[tuple(q[i:i+3]) for i in range(0,len(q),3)]
 pimg=Image.new('P',(1,1)); flat=[v for c in pal for v in c]; pimg.putpalette(flat+flat[:3]*(256-len(pal)))
 def rle(data):
@@ -136,8 +150,8 @@ c.append('const lab_sprite_t lab_sprites[]={%s};'%','.join(table))
 (ROOT/'core'/'lab_art.c').write_text('\n'.join(c)+'\n')
 h=['// Gerado por tools/gen_lab.py. Nao editar.','#pragma once','#include <stdint.h>','#define LAB_COLORS %d'%len(pal),
  'typedef struct { uint16_t w,h; const uint8_t *rle; } lab_sprite_t;','extern const uint32_t lab_palette[LAB_COLORS];','extern const lab_sprite_t lab_sprites[];',
- 'enum { LAB_PAPER, LAB_WHITE, LAB_AMBER, LAB_RULE, LAB_ORANGE };']
-for n,first in [('SPLASH','splash'),('CARD','card0'),('LIST','list0'),('ROW','row0_0'),('DONE','done0'),('NEXT','next0'),('BADGE_NEXT','badge_next'),('BADGE_DONE','badge_done'),('COUNT3','count0_3'),('COUNT4','count0_4'),('COUNT5','count0_5')]:
+ 'enum { LAB_PAPER, LAB_WHITE, LAB_AMBER, LAB_RULE, LAB_ORANGE, LAB_BLOCK };']
+for n,first in [('SPLASH','splash'),('CARD','card0'),('LIST','list0'),('ROW','row0_0'),('DONE','done0'),('NEXT','next0_0'),('BADGE_NEXT','badge_next0'),('BADGE_DONE','badge_done'),('COUNT3','count0_3'),('COUNT4','count0_4'),('COUNT5','count0_5')]:
     h.append('#define LAB_SPR_%s %d'%(n,idx(first)))
 (ROOT/'core'/'lab_art.h').write_text('\n'.join(h)+'\n')
 print(len(sprites),'sprites,',total,'bytes,',len(pal),'cores')

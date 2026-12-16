@@ -2,6 +2,7 @@
 #include "act_som.h"
 #include <assert.h>
 #include <stdio.h>
+static uint32_t pal[C_COUNT];
 static const int notes[10] = {262,294,330,349,392,440,494,523,587,659};
 static hol_canvas_t c;
 static FILE *a;
@@ -9,7 +10,7 @@ static int phase;
 static long written, frame;
 static void out(int hz) {
     for (int i = 0; i < HOL_W * HOL_H; i++) {
-        uint32_t v = hol_palette_rgb[c.px[i]] & 0xf8fcf8;
+        uint32_t v = pal[c.px[i]] & 0xf8fcf8;
         unsigned char rgb[3] = {v >> 16, v >> 8, v};
         fwrite(rgb, 1, 3, stdout);
     }
@@ -21,6 +22,7 @@ static void out(int hz) {
     }
 }
 int main(int argc, char **argv) {
+    hol_block_palette(5, pal);
     a = fopen(argc > 1 ? argv[1] : "audio.raw", "wb");
     assert(a);
     som_test_t t; test_init(&t);

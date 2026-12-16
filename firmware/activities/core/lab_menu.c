@@ -80,12 +80,12 @@ void lab_menu_render(const lab_menu_t *m, hol_canvas_t *c) {
         sprite(c, LAB_SPR_CARD + b, 0, 0);
         int done = count_done(m, b), n = ROWS[b];
         if (done == n) sprite(c, LAB_SPR_BADGE_DONE, 188, 51);
-        else if (b == next_block(m)) sprite(c, LAB_SPR_BADGE_NEXT, 188, 51);
+        else if (b == next_block(m)) sprite(c, LAB_SPR_BADGE_NEXT + b, 188, 51);
         for (int q = 0; q < n; q++)
-            gfx_disc(c, 160 - (n * 11) / 2 + q * 11 + 5, 172, 3, q < done ? LAB_AMBER : LAB_RULE);
+            gfx_disc(c, 160 - (n * 11) / 2 + q * 11 + 5, 172, 3, q < done ? LAB_BLOCK + b : LAB_RULE);
         for (int q = 0; q < LAB_BLOCKS; q++) {
             int size = q == b ? 5 : 3;
-            gfx_rect(c, 140 + q * 7, 195 + (5 - size) / 2, size, size, q == b ? LAB_ORANGE : LAB_RULE);
+            gfx_rect(c, 140 + q * 7, 195 + (5 - size) / 2, size, size, q == b ? LAB_BLOCK + b : LAB_RULE);
         }
         return;
     }
@@ -97,6 +97,6 @@ void lab_menu_render(const lab_menu_t *m, hol_canvas_t *c) {
         int y = 66 + r * 22, sel = r == m->row;
         sprite(c, LAB_SPR_ROW + lab_menu_bit(b, r) * 2 + sel, 16, y);
         if (is_done(m, b, r)) sprite(c, LAB_SPR_DONE + sel, 144, y + 4);
-        else if (r == next) sprite(c, LAB_SPR_NEXT + sel, 144, y + 4);
+        else if (r == next) sprite(c, LAB_SPR_NEXT + b * 2 + sel, 144, y + 4);
     }
 }

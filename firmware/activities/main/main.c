@@ -21,6 +21,8 @@
 #include "lab_storage.h"
 #include "lab_piano.h"
 #include "lab_app.h"
+#include "lab_arq.h"
+#include "lab_tela.h"
 
 // GPIO48 is shared: LED modes 0-3 require the display disconnected; modes 4-12 never initialize RMT.
 typedef struct { char color[8]; int on_ms; int off_ms; } blink_t;
@@ -28,10 +30,7 @@ static blink_t blink = {"#26c8af",500,500};
 static hol_mode_t mode=HOL_BLINK;
 static uint8_t selected_mode=0;
 static char message[65]="HANDS ON LAB";
-static uint8_t drawing[32*24];
-static int cursor=0, sequence_color=0, gallery_index=0;
 static int note_map[10]={262,294,330,349,392,440,494,523,587,659};
-static bool peripherals_ready=false;
 static uint32_t colors[HOL_COLOR_COUNT]={0xff0000,0xff8000,0xffff00,0x00ff00,0x0000ff,0x8000ff,0xff00ff,0x00ffff,0xffffff,0x808080,0xffffff,0x00ff00,0xff0000};
 static uint32_t shown_color=0;
 static uint32_t color_from_text(const char *s){return (uint32_t)strtoul(s+1,NULL,16);}
@@ -93,7 +92,7 @@ static void command(char *line, bool from_uart) {
         cJSON *p=cJSON_GetObjectItemCaseSensitive(req,"params"),*v=cJSON_GetObjectItemCaseSensitive(p,"message");
         bool valid=cJSON_IsString(v)&&strlen(v->valuestring)<=64;
         for(const char *c=valid?v->valuestring:"";*c;c++)if((unsigned char)*c<32||(unsigned char)*c>126)valid=false;
-        if(!valid)error="Invalid display message";else{esp_err_t err=nvs_set_str(storage,"message",v->valuestring);if(err==ESP_OK)err=nvs_commit(storage);if(err!=ESP_OK)error="Persistence failed";else{strcpy(message,v->valuestring);if(mode==6&&peripherals_ready)lab_display_text(message,lab_rgb565(0xffffff),lab_rgb565(0x111827));result=cJSON_Parse("{\"persisted\":true}");}}
+        if(!valid)error="Invalid display message";else{esp_err_t err=nvs_set_str(storage,"message",v->valuestring);if(err==ESP_OK)err=nvs_commit(storage);if(err!=ESP_OK)error="Persistence failed";else{strcpy(message,v->valuestring);result=cJSON_Parse("{\"persisted\":true}");}}
     } else if (!strcmp(cmd->valuestring,"sound.get")) {
         result=cJSON_CreateObject();cJSON *a=cJSON_AddArrayToObject(result,"notes");for(int i=0;i<10;i++)cJSON_AddItemToArray(a,cJSON_CreateNumber(note_map[i]));
     } else if (!strcmp(cmd->valuestring,"sound.set")) {
@@ -105,7 +104,7 @@ static void command(char *line, bool from_uart) {
     } else if (!strcmp(cmd->valuestring,"storage.site.set")) {
         cJSON *p=cJSON_GetObjectItemCaseSensitive(req,"params"),*value=cJSON_GetObjectItemCaseSensitive(p,"message");
         if(!cJSON_IsString(value)||!lab_storage_valid_text(value->valuestring))error="Invalid storage message";
-        else{esp_err_t err=lab_storage_save_site(storage,value->valuestring);if(err!=ESP_OK)error="Persistence failed";else{if((mode==13||mode==16)&&peripherals_ready)lab_display_text(lab_site_text,lab_rgb565(0xffffff),lab_rgb565(0x111827));result=cJSON_Parse("{\"persisted\":true}");}}
+        else{esp_err_t err=lab_storage_save_site(storage,value->valuestring);if(err!=ESP_OK)error="Persistence failed";else{result=cJSON_Parse("{\"persisted\":true}");}}
     } else error="Unknown command";
     if(result && cJSON_IsString(cmd) && !strcmp(cmd->valuestring,"hello")) { cJSON_AddStringToObject(result,"bootId",boot_id); cJSON_AddStringToObject(result,"deviceId",device_id); }
     cJSON_AddBoolToObject(reply,"ok",!error);
@@ -141,23 +140,10 @@ void app_main(void) {
         shown_color=0;
     }else{
         ESP_ERROR_CHECK(lab_display_init());
-        peripherals_ready=true;
         ESP_ERROR_CHECK(lab_app_watch_exit());
         if(mode==HOL_LAB)ESP_ERROR_CHECK(lab_app_start());
-        else if(mode==4)lab_display_gallery(0);
-        else if(mode==5)lab_display_fill(lab_rgb565(0x1d4ed8));
-        else if(mode==6)lab_display_text(message,lab_rgb565(0xffffff),lab_rgb565(0x111827));
-        else if(mode==7)lab_display_grid(drawing,cursor);
-        else if(mode==8)lab_display_gallery(0);
-        else if(mode==13||mode==16)lab_display_text(lab_site_text,lab_rgb565(0xffffff),lab_rgb565(0x111827));
-        else if(mode==14||mode==15){
-            lab_storage_try_sd();
-            char screen[160];
-            if(mode==14)snprintf(screen,sizeof(screen),"%s",lab_sd_present?(lab_sd_text[0]?lab_sd_text:"SD PRESENTE"):"SEM SD");
-            else snprintf(screen,sizeof(screen),"INTERNO\n%.48s\n%s\n%.48s",lab_site_text,lab_sd_present?"SD":"SEM SD",lab_sd_text);
-            lab_display_text(screen,lab_rgb565(0xffffff),lab_rgb565(0x111827));
-        }
-        else if(mode==17)lab_storage_keyboard_draw();
+        else if(mode<=HOL_DISPLAY_GALLERY)ESP_ERROR_CHECK(lab_tela_start(mode,message));
+        else if(mode>=HOL_STORAGE_INTERNAL)ESP_ERROR_CHECK(lab_arq_start(mode,storage));
         
         if(mode>=9 && mode<=12){ESP_ERROR_CHECK(lab_sound_init());ESP_ERROR_CHECK(lab_som_start(mode,note_map));}
     }
@@ -175,15 +161,7 @@ void app_main(void) {
             if(sample!=raw){raw=sample;changed=now;}
             if(now-changed>=30000 && stable!=raw){stable=raw;}
             int choice=hol_pick_button(stable,mode);
-            if((mode>=9&&mode<=12)||mode==HOL_LAB){/* tratado em lab_piano.c e lab_app.c */}
-            else if(mode>=4){
-                int press=hol_pick_button(stable,HOL_BUTTON_COLORS);
-                if(press!=selected){selected=press;if(press>=0){
-                    if(mode==5 && (press==0||press==3)){sequence_color=(sequence_color+(press==3?1:5))%6;static const uint32_t p[]={0xf43f5e,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0xa855f7};lab_display_fill(lab_rgb565(p[sequence_color]));}
-                    else if(mode==7){if(press==0&&cursor%32)cursor--;if(press==3&&cursor%32<31)cursor++;if(press==2&&cursor>=32)cursor-=32;if(press==1&&cursor<32*23)cursor+=32;if(press==4)drawing[cursor]=1;if(press==5)drawing[cursor]=0;lab_display_grid(drawing,cursor);}
-                    else if(mode==8&&(press==0||press==3)){gallery_index=(gallery_index+(press==3?1:2))%3;lab_display_gallery(gallery_index);}
-                    else if(mode==17)lab_storage_keyboard_button(press,storage);
-                }}
+            if(mode>=4){/* cada atividade tem sua tarefa (tela, som, arquivos, launcher) */
             }else if(choice!=selected){
                 // Wait for the second button so a combo takes priority over a single press.
                 if(choice<0 || mode!=HOL_COMBOS || now-changed>=100000){selected=choice;if(choice>=0){shown_color=mode==HOL_RANDOM?hol_random_color(esp_random()):colors[choice];pixel(true);}else if(mode!=HOL_RANDOM){shown_color=0;pixel(false);}}

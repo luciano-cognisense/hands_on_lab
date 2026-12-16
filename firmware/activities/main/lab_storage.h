@@ -13,5 +13,3 @@ esp_err_t lab_storage_save_site(nvs_handle_t handle,const char *text);
 esp_err_t lab_storage_save_console(nvs_handle_t handle,const char *text);
 bool lab_storage_valid_text(const char *text);
 void lab_storage_try_sd(void);
-void lab_storage_keyboard_button(int button,nvs_handle_t handle);
-void lab_storage_keyboard_draw(void);

@@ -6,7 +6,27 @@ const uint32_t hol_palette_rgb[C_COUNT] = {
     0x06241c, 0x0c3a2c, 0x1b5440, 0x0e3a2d, 0x101416, 0xd9c06a, 0xf4efd8, 0x84b5a3,
     0x33300f, 0x7a4f14, 0xf0a830, 0xfff3c4, 0x0a3640, 0x14617c, 0x4cc4f0, 0xd8f6ff,
     0xf4efd8, 0xbcb8a4, 0x101416, 0x123b30,
-    0xff5c7a, 0x6e2433, 0x3ee37a, 0x14582f, 0x55a0ff, 0x1c3c70, 0xffe04a, 0x6b5a10 };
+    0xff5c7a, 0x6e2433, 0x3ee37a, 0x14582f, 0x55a0ff, 0x1c3c70, 0xffe04a, 0x6b5a10, 0xef7b32, 0x20242a,
+    0xf43f5e, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7 };
+const uint32_t hol_block_rgb[6] = {0x6c4dd9, 0x2878d4, 0x30a46c, 0xf2b824, 0xef7b32, 0xd94f8a};
+static uint32_t mix(uint32_t a, uint32_t b, int pct) {   // pct = quanto de b
+    uint32_t out = 0;
+    for (int s = 0; s < 24; s += 8)
+        out |= ((((a >> s) & 255) * (uint32_t)(100 - pct) + ((b >> s) & 255) * (uint32_t)pct) / 100) << s;
+    return out;
+}
+void hol_block_palette(int block, uint32_t out[C_COUNT]) {
+    uint32_t base = hol_block_rgb[(block < 1 || block > 6 ? 1 : block) - 1];
+    memcpy(out, hol_palette_rgb, sizeof(hol_palette_rgb));
+    out[C_BG] = mix(base, 0x000000, 84);
+    out[C_TRACE] = mix(base, 0x000000, 70);
+    out[C_PAD] = mix(base, 0x000000, 50);
+    out[C_PANEL] = mix(base, 0x000000, 72);
+    out[C_GRID] = mix(base, 0x000000, 60);
+    out[C_MUTED] = mix(base, 0xffffff, 58);
+    out[C_BASE] = base;
+    out[C_ON_BASE] = block == 4 || block == 5 ? 0x20242a : 0xffffff;
+}
 void gfx_rect(hol_canvas_t *c, int x, int y, int w, int h, int color) {
     if (x < 0) { w += x; x = 0; }
     if (y < 0) { h += y; y = 0; }

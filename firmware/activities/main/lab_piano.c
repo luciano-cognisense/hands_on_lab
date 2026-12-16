@@ -23,6 +23,7 @@ static int update(uint16_t buttons,int dt){
     if(scene==12)return genius_update(&act.genius,buttons,dt,note_table);
     return piano_update(&act.piano,buttons,dt,note_table);
 }
+static uint32_t som_pal[C_COUNT];
 static void render(void){
     if(scene==9)test_render(&act.test,&lab_canvas);
     else if(scene==10)map_render(&act.map,&lab_canvas);
@@ -58,11 +59,12 @@ static void video_task(void *arg){
         if(now-changed>=10000)stable=raw;               // debounce de 10 ms
         int dt=(int)((now-last)/1000);
         if(dt>0){last+=dt*1000;atomic_store(&tone_hz,update(stable,dt));check_done(stable);}
-        if(now-drawn>=33000){drawn=now;render();lab_display_present(lab_canvas.px,hol_palette_rgb,C_COUNT);}
+        if(now-drawn>=33000){drawn=now;render();lab_display_present(lab_canvas.px,som_pal,C_COUNT);}
         vTaskDelay(1);
     }
 }
 esp_err_t lab_som_start(int mode,const int *notes){
+    hol_block_palette(5,som_pal);
     note_table=notes;scene=mode;
     if(scene==9)test_init(&act.test);
     else if(scene==10)map_init(&act.map,notes);

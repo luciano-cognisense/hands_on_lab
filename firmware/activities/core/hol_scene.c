@@ -3,7 +3,7 @@ void scene_trace(hol_canvas_t *c, const int (*pt)[2], int n, int core, int halo,
     if (lit) for (int i = 0; i + 1 < n; i++) gfx_line(c, pt[i][0], pt[i][1], pt[i + 1][0], pt[i + 1][1], 7, halo);
     for (int i = 0; i + 1 < n; i++) gfx_line(c, pt[i][0], pt[i][1], pt[i + 1][0], pt[i + 1][1], 3, lit ? core : C_PAD);
 }
-static void chip(hol_canvas_t *c, int x, int w, const char *name, const char *role, int lit, int accent) {
+void scene_chip(hol_canvas_t *c, int x, int w, const char *name, const char *role, int lit, int accent) {
     for (int i = 0; i < 4; i++) {
         gfx_rect(c, x + 7 + i * ((w - 18) / 3), 30, 4, 4, C_PIN);
         gfx_rect(c, x + 7 + i * ((w - 18) / 3), 66, 4, 4, C_PIN);
@@ -38,9 +38,9 @@ static void speaker(hol_canvas_t *c, int on, uint32_t t) {
 }
 void scene_header(hol_canvas_t *c, const char *title, const char *code) {
     background(c);
-    gfx_rect(c, 0, 0, HOL_W, 22, C_PANEL);
-    gfx_text(c, 8, 6, title, 2, C_TEXT);
-    gfx_text(c, 278, 6, code, 2, C_AMBER1);
+    gfx_rect(c, 0, 0, HOL_W, 22, C_BASE);
+    gfx_text(c, 8, 6, title, 2, C_ON_BASE);
+    gfx_text(c, 278, 6, code, 2, C_ON_BASE);
 }
 void scene_chain(hol_canvas_t *c, int lit, int playing, uint32_t t) {
     const int wire[][2] = {{62, 50}, {272, 50}};
@@ -51,9 +51,9 @@ void scene_chain(hol_canvas_t *c, int lit, int playing, uint32_t t) {
         for (int k = 0; k < 2; k++) gfx_disc(c, 176 + (int)((t / 20 + (uint32_t)k * 9) % 18), 50, 3, C_AMBER0);
         for (int k = 0; k < 2; k++) gfx_disc(c, 254 + (int)((t / 20 + (uint32_t)k * 9) % 18), 50, 3, C_AMBER0);
     }
-    chip(c, 8, 60, "ESP32-S3", "DIGITAL", lit, C_CYAN2);
-    chip(c, 112, 60, "PCM5102A", "CONVERTE", lit, C_AMBER2);
-    chip(c, 192, 60, "PAM8403", "AMPLIFICA", lit, C_AMBER2);
+    scene_chip(c, 8, 60, "ESP32-S3", "DIGITAL", lit, C_CYAN2);
+    scene_chip(c, 112, 60, "PCM5102A", "CONVERTE", lit, C_AMBER2);
+    scene_chip(c, 192, 60, "PAM8403", "AMPLIFICA", lit, C_AMBER2);
     speaker(c, playing, t);
 }
 void scene_scope(hol_canvas_t *c, int hz, uint32_t t) {
