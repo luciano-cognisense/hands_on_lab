@@ -20,6 +20,7 @@
 #include "lab_sound.h"
 #include "lab_storage.h"
 #include "lab_piano.h"
+#include "lab_app.h"
 
 // GPIO48 is shared: LED modes 0-3 require the display disconnected; modes 4-12 never initialize RMT.
 typedef struct { char color[8]; int on_ms; int off_ms; } blink_t;
@@ -30,18 +31,7 @@ static char message[65]="HANDS ON LAB";
 static uint8_t drawing[32*24];
 static int cursor=0, sequence_color=0, gallery_index=0;
 static int note_map[10]={262,294,330,349,392,440,494,523,587,659};
-static uint8_t genius[16];
-static int genius_length=1,genius_step=0;
 static bool peripherals_ready=false;
-static void genius_play(void){
-    static const uint32_t color[]={0xf43f5e,0x22c55e,0x3b82f6,0xfacc15};
-    for(int i=0;i<genius_length;i++){
-        int button=genius[i];lab_display_fill(lab_rgb565(color[button]));
-        static const int action[]={4,5,9,8};lab_sound_tone(note_map[action[button]],180);lab_display_fill(lab_rgb565(0x111827));
-        vTaskDelay(pdMS_TO_TICKS(100));
-    }
-}
-
 static uint32_t colors[HOL_COLOR_COUNT]={0xff0000,0xff8000,0xffff00,0x00ff00,0x0000ff,0x8000ff,0xff00ff,0x00ffff,0xffffff,0x808080,0xffffff,0x00ff00,0xff0000};
 static uint32_t shown_color=0;
 static uint32_t color_from_text(const char *s){return (uint32_t)strtoul(s+1,NULL,16);}
@@ -89,7 +79,7 @@ static void command(char *line, bool from_uart) {
         result=cJSON_CreateObject();cJSON_AddNumberToObject(result,"mode",selected_mode);cJSON_AddNumberToObject(result,"activeMode",mode);
     } else if (!strcmp(cmd->valuestring,"activity.set")) {
         cJSON *p=cJSON_GetObjectItemCaseSensitive(req,"params"),*m=cJSON_GetObjectItemCaseSensitive(p,"mode");
-        if(!cJSON_IsNumber(m)||m->valuedouble!=m->valueint||m->valueint<0||m->valueint>17)error="Invalid activity";
+        if(!cJSON_IsNumber(m)||m->valuedouble!=m->valueint||m->valueint<0||m->valueint>18)error="Invalid activity";
         else {uint8_t next=(uint8_t)m->valueint;esp_err_t err=nvs_set_u8(storage,"mode",next);if(err==ESP_OK)err=nvs_commit(storage);if(err!=ESP_OK)error="Persistence failed";else{selected_mode=next;result=cJSON_Parse("{\"persisted\":true,\"rebootRequired\":true}");}}
     } else if (!strcmp(cmd->valuestring,"controls.get")) {
         result=cJSON_CreateObject();cJSON *list=cJSON_AddArrayToObject(result,"colors");char value[8];for(int i=0;i<HOL_COLOR_COUNT;i++){color_text(colors[i],value);cJSON_AddItemToArray(list,cJSON_CreateString(value));}
@@ -134,7 +124,8 @@ void app_main(void) {
     blink_t saved={0}; size_t size=sizeof(saved);
     if(nvs_get_blob(storage,"blink",&saved,&size)==ESP_OK && size==sizeof(saved) && saved.color[7]==0 && valid_color(saved.color) && saved.on_ms>=100 && saved.on_ms<=5000 && saved.off_ms>=100 && saved.off_ms<=5000) blink=saved;
     lab_storage_load(storage);
-    uint8_t saved_mode=0;if(nvs_get_u8(storage,"mode",&saved_mode)==ESP_OK && saved_mode<=17)mode=(hol_mode_t)saved_mode;selected_mode=mode;
+    uint8_t saved_mode=0;if(nvs_get_u8(storage,"mode",&saved_mode)==ESP_OK && saved_mode<=18)mode=(hol_mode_t)saved_mode;selected_mode=mode;
+    mode=(hol_mode_t)lab_app_boot(mode);
     size_t msg_size=sizeof(message);nvs_get_str(storage,"message",message,&msg_size);
     size_t notes_size=sizeof(note_map);int saved_notes[10];if(nvs_get_blob(storage,"notes",saved_notes,&notes_size)==ESP_OK&&notes_size==sizeof(saved_notes)){bool valid=true;for(int i=0;i<10;i++)if(saved_notes[i]<100||saved_notes[i]>2000)valid=false;if(valid)memcpy(note_map,saved_notes,sizeof(note_map));}
     uint32_t saved_colors[HOL_COLOR_COUNT];size_t colors_size=sizeof(saved_colors);if(nvs_get_blob(storage,"colors",saved_colors,&colors_size)==ESP_OK && colors_size==sizeof(saved_colors)){for(int i=0;i<HOL_COLOR_COUNT;i++)if(saved_colors[i]>0xffffff)saved_colors[i]=colors[i];memcpy(colors,saved_colors,sizeof(colors));}
@@ -151,7 +142,9 @@ void app_main(void) {
     }else{
         ESP_ERROR_CHECK(lab_display_init());
         peripherals_ready=true;
-        if(mode==4)lab_display_gallery(0);
+        ESP_ERROR_CHECK(lab_app_watch_exit());
+        if(mode==HOL_LAB)ESP_ERROR_CHECK(lab_app_start());
+        else if(mode==4)lab_display_gallery(0);
         else if(mode==5)lab_display_fill(lab_rgb565(0x1d4ed8));
         else if(mode==6)lab_display_text(message,lab_rgb565(0xffffff),lab_rgb565(0x111827));
         else if(mode==7)lab_display_grid(drawing,cursor);
@@ -165,9 +158,8 @@ void app_main(void) {
             lab_display_text(screen,lab_rgb565(0xffffff),lab_rgb565(0x111827));
         }
         else if(mode==17)lab_storage_keyboard_draw();
-        else if(mode!=HOL_SOUND_PIANO)lab_display_text("SOM",lab_rgb565(0xffffff),lab_rgb565(0x111827));
-        if(mode>=9 && mode<=12){ESP_ERROR_CHECK(lab_sound_init());if(mode==9){lab_sound_tone(440,180);lab_sound_tone(660,180);}if(mode==HOL_SOUND_PIANO)ESP_ERROR_CHECK(lab_piano_start(note_map));}
-        if(mode==12){for(int i=0;i<16;i++)genius[i]=esp_random()%4;genius_play();}
+        
+        if(mode>=9 && mode<=12){ESP_ERROR_CHECK(lab_sound_init());ESP_ERROR_CHECK(lab_som_start(mode,note_map));}
     }
     usb_serial_jtag_driver_config_t usb=USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
     uart_config_t serial={.baud_rate=115200,.data_bits=UART_DATA_8_BITS,.parity=UART_PARITY_DISABLE,.stop_bits=UART_STOP_BITS_1,.flow_ctrl=UART_HW_FLOWCTRL_DISABLE,.source_clk=UART_SCLK_DEFAULT};
@@ -183,16 +175,14 @@ void app_main(void) {
             if(sample!=raw){raw=sample;changed=now;}
             if(now-changed>=30000 && stable!=raw){stable=raw;}
             int choice=hol_pick_button(stable,mode);
-            if(mode==HOL_SOUND_PIANO){/* tratado em lab_piano.c */}
+            if((mode>=9&&mode<=12)||mode==HOL_LAB){/* tratado em lab_piano.c e lab_app.c */}
             else if(mode>=4){
                 int press=hol_pick_button(stable,HOL_BUTTON_COLORS);
                 if(press!=selected){selected=press;if(press>=0){
                     if(mode==5 && (press==0||press==3)){sequence_color=(sequence_color+(press==3?1:5))%6;static const uint32_t p[]={0xf43f5e,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0xa855f7};lab_display_fill(lab_rgb565(p[sequence_color]));}
                     else if(mode==7){if(press==0&&cursor%32)cursor--;if(press==3&&cursor%32<31)cursor++;if(press==2&&cursor>=32)cursor-=32;if(press==1&&cursor<32*23)cursor+=32;if(press==4)drawing[cursor]=1;if(press==5)drawing[cursor]=0;lab_display_grid(drawing,cursor);}
                     else if(mode==8&&(press==0||press==3)){gallery_index=(gallery_index+(press==3?1:2))%3;lab_display_gallery(gallery_index);}
-                    else if(mode==10){lab_sound_tone(note_map[press],180);}
                     else if(mode==17)lab_storage_keyboard_button(press,storage);
-                    else if(mode==12&&(press==4||press==5||press==9||press==8)){int action=press==4?0:press==5?1:press==9?2:3;if(action==genius[genius_step]){genius_step++;if(genius_step==genius_length){genius_length=genius_length<16?genius_length+1:1;genius_step=0;lab_display_text("CERTO",lab_rgb565(0x22c55e),lab_rgb565(0x111827));vTaskDelay(pdMS_TO_TICKS(350));genius_play();}}else{genius_length=1;genius_step=0;lab_display_text("TENTE DE NOVO",lab_rgb565(0xf43f5e),lab_rgb565(0x111827));vTaskDelay(pdMS_TO_TICKS(350));genius_play();}lab_sound_tone(note_map[press],120);}
                 }}
             }else if(choice!=selected){
                 // Wait for the second button so a combo takes priority over a single press.

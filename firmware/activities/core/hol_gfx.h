@@ -7,7 +7,8 @@
 typedef enum {
     C_BG, C_TRACE, C_PAD, C_PANEL, C_CHIP, C_PIN, C_TEXT, C_MUTED,
     C_AMBER3, C_AMBER2, C_AMBER1, C_AMBER0, C_CYAN3, C_CYAN2, C_CYAN1, C_CYAN0,
-    C_KEY, C_KEYSHADE, C_INK, C_GRID, C_COUNT
+    C_KEY, C_KEYSHADE, C_INK, C_GRID,
+    C_RED, C_RED_D, C_GREEN, C_GREEN_D, C_BLUE, C_BLUE_D, C_YELLOW, C_YELLOW_D, C_COUNT
 } hol_color_t;
 extern const uint32_t hol_palette_rgb[C_COUNT];
 typedef struct { uint8_t px[HOL_W * HOL_H]; } hol_canvas_t;
