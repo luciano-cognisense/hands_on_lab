@@ -19,6 +19,7 @@
 #include "lab_display.h"
 #include "lab_sound.h"
 #include "lab_storage.h"
+#include "lab_piano.h"
 
 // GPIO48 is shared: LED modes 0-3 require the display disconnected; modes 4-12 never initialize RMT.
 typedef struct { char color[8]; int on_ms; int off_ms; } blink_t;
@@ -164,8 +165,8 @@ void app_main(void) {
             lab_display_text(screen,lab_rgb565(0xffffff),lab_rgb565(0x111827));
         }
         else if(mode==17)lab_storage_keyboard_draw();
-        else lab_display_text("SOM",lab_rgb565(0xffffff),lab_rgb565(0x111827));
-        if(mode>=9 && mode<=12){ESP_ERROR_CHECK(lab_sound_init());if(mode==9){lab_sound_tone(440,180);lab_sound_tone(660,180);}}
+        else if(mode!=HOL_SOUND_PIANO)lab_display_text("SOM",lab_rgb565(0xffffff),lab_rgb565(0x111827));
+        if(mode>=9 && mode<=12){ESP_ERROR_CHECK(lab_sound_init());if(mode==9){lab_sound_tone(440,180);lab_sound_tone(660,180);}if(mode==HOL_SOUND_PIANO)ESP_ERROR_CHECK(lab_piano_start(note_map));}
         if(mode==12){for(int i=0;i<16;i++)genius[i]=esp_random()%4;genius_play();}
     }
     usb_serial_jtag_driver_config_t usb=USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
@@ -182,7 +183,8 @@ void app_main(void) {
             if(sample!=raw){raw=sample;changed=now;}
             if(now-changed>=30000 && stable!=raw){stable=raw;}
             int choice=hol_pick_button(stable,mode);
-            if(mode>=4){
+            if(mode==HOL_SOUND_PIANO){/* tratado em lab_piano.c */}
+            else if(mode>=4){
                 int press=hol_pick_button(stable,HOL_BUTTON_COLORS);
                 if(press!=selected){selected=press;if(press>=0){
                     if(mode==5 && (press==0||press==3)){sequence_color=(sequence_color+(press==3?1:5))%6;static const uint32_t p[]={0xf43f5e,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0xa855f7};lab_display_fill(lab_rgb565(p[sequence_color]));}
@@ -192,7 +194,6 @@ void app_main(void) {
                     else if(mode==17)lab_storage_keyboard_button(press,storage);
                     else if(mode==12&&(press==4||press==5||press==9||press==8)){int action=press==4?0:press==5?1:press==9?2:3;if(action==genius[genius_step]){genius_step++;if(genius_step==genius_length){genius_length=genius_length<16?genius_length+1:1;genius_step=0;lab_display_text("CERTO",lab_rgb565(0x22c55e),lab_rgb565(0x111827));vTaskDelay(pdMS_TO_TICKS(350));genius_play();}}else{genius_length=1;genius_step=0;lab_display_text("TENTE DE NOVO",lab_rgb565(0xf43f5e),lab_rgb565(0x111827));vTaskDelay(pdMS_TO_TICKS(350));genius_play();}lab_sound_tone(note_map[press],120);}
                 }}
-                if(mode==11 && press>=0 && now>=deadline){lab_sound_tone(note_map[press],45);deadline=esp_timer_get_time()+1000;}
             }else if(choice!=selected){
                 // Wait for the second button so a combo takes priority over a single press.
                 if(choice<0 || mode!=HOL_COMBOS || now-changed>=100000){selected=choice;if(choice>=0){shown_color=mode==HOL_RANDOM?hol_random_color(esp_random()):colors[choice];pixel(true);}else if(mode!=HOL_RANDOM){shown_color=0;pixel(false);}}

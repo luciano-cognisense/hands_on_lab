@@ -1,5 +1,41 @@
 # Manual didático V1B
 
+## Protótipo de interface do bloco Cérebro
+
+O bloco 2 tem quatro atividades individuais: 2.0 (conceitos, componentes e
+montagem) e 2.1–2.3 (experimentos). Cada atividade tem um carrossel apenas
+para seu conteúdo. A 2.0 tem cinco páginas: cérebro do console, componentes,
+preparação e duas páginas de montagem, cada uma com uma imagem. As atividades
+2.1–2.3 têm páginas para comportamento, funcionamento e observação. O painel
+interativo permanece fixo abaixo de cada carrossel: checklist em 2.0;
+prévia e USB nas demais.
+A Atividade 2.0 não usa USB.
+As duas fotos exibidas são referências do manual anterior, identificadas
+como provisórias; ainda faltam fotos e vídeo conferidos da PCB V1B.
+
+Cada experimento tem sua própria prévia e bancada. As atividades 2.1 e 2.2
+selecionam o modo Blink já presente no firmware didático e exigem reinício.
+A atividade 2.3 salva modo e parâmetros, com confirmação de persistência e
+leitura de volta. Nenhuma dessas ações instala firmware pelo navegador.
+Links diretos: `#bloco-2-atividade-0` até `#bloco-2-atividade-3`.
+
+## Mesmo fluxo nos outros blocos
+
+Energia, Controles, Display, Som e Armazenamento também têm atividade 0 com
+conceitos, componentes e montagem em páginas de conteúdo (uma foto por
+página), seguida por checklist fixo. Cada atividade posterior tem três páginas
+de conteúdo — resultado esperado, funcionamento e observação — e painel
+interativo próprio, que permanece no lugar enquanto o conteúdo muda.
+Energia usa prévias conceituais e não oferece transferência USB; a atividade
+1.2 continua bloqueada para execução. Os demais blocos selecionam seus modos
+no firmware didático já instalado e leem de volta as configurações enviadas.
+O cartão SD continua opcional. Fotos da montagem ainda são referências do
+manual anterior, explicitamente marcadas na interface.
+Na última atividade dos blocos 1–5, o botão inferior leva à atividade 0 do
+bloco seguinte. O bloco 6 encerra o percurso com “Fim do manual”.
+Na atividade 0 dos blocos 2–6, “Bloco anterior” retorna à última atividade
+do bloco anterior. O bloco 1 indica “Início do manual”.
+
 Primeira implementação do roteiro de 17/11/2026. A página é estática, em `manual/v1b/`, e preserva o manual V1A.
 
 ## Disponível

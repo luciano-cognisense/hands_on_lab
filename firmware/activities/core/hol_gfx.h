@@ -1,0 +1,20 @@
+// Desenho portatil 320x240 em 8 bits indexados. Sem dependencia de ESP-IDF:
+// o mesmo codigo roda no console, nos testes do PC e (depois) na web.
+#pragma once
+#include <stdint.h>
+#define HOL_W 320
+#define HOL_H 240
+typedef enum {
+    C_BG, C_TRACE, C_PAD, C_PANEL, C_CHIP, C_PIN, C_TEXT, C_MUTED,
+    C_AMBER3, C_AMBER2, C_AMBER1, C_AMBER0, C_CYAN3, C_CYAN2, C_CYAN1, C_CYAN0,
+    C_KEY, C_KEYSHADE, C_INK, C_GRID, C_COUNT
+} hol_color_t;
+extern const uint32_t hol_palette_rgb[C_COUNT];
+typedef struct { uint8_t px[HOL_W * HOL_H]; } hol_canvas_t;
+void gfx_rect(hol_canvas_t *c, int x, int y, int w, int h, int color);
+void gfx_round(hol_canvas_t *c, int x, int y, int w, int h, int r, int color);
+void gfx_disc(hol_canvas_t *c, int cx, int cy, int r, int color);
+void gfx_line(hol_canvas_t *c, int x0, int y0, int x1, int y1, int thick, int color);
+int  gfx_text_width(const char *utf8, int scale);
+void gfx_text(hol_canvas_t *c, int x, int y, const char *utf8, int scale, int color);
+void gfx_text_center(hol_canvas_t *c, int cx, int y, const char *utf8, int scale, int color);
