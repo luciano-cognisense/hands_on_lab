@@ -21,7 +21,7 @@ int lab_app_boot(int saved_mode){
     if(saved_mode!=HOL_LAB){nav.magic=0;return saved_mode;}
     if(esp_reset_reason()==ESP_RST_SW&&nav.magic==NAV_MAGIC){
         int run=nav.run;nav.run=-1;
-        if(run>=HOL_DISPLAY_TEST&&run<=HOL_STORAGE_CONSOLE){from_lab=true;return run;}
+        if(run>=HOL_DISPLAY_TEST&&run<=HOL_LIVE_ENERGY&&run!=HOL_LAB){from_lab=true;return run;}
         resume=true;
     }else nav.magic=0;
     return HOL_LAB;

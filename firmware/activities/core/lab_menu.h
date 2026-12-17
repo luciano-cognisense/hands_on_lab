@@ -3,7 +3,7 @@
 #include "hol_gfx.h"
 #include "lab_art.h"
 #define LAB_BLOCKS 6
-#define LAB_ACTIVITIES 24
+#define LAB_ACTIVITIES 27   // 24 a 26: "Ver na tela" dos blocos 1 a 3
 typedef enum { LAB_SPLASH, LAB_CAROUSEL, LAB_ACTIVITY_LIST } lab_view_t;
 typedef enum { LAB_NONE, LAB_RUN, LAB_SAVE } lab_action_t;
 typedef struct { lab_view_t view; int block, row, clock; uint16_t held; uint32_t done; } lab_menu_t;

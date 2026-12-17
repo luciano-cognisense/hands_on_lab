@@ -9,7 +9,8 @@ typedef enum {
     C_AMBER3, C_AMBER2, C_AMBER1, C_AMBER0, C_CYAN3, C_CYAN2, C_CYAN1, C_CYAN0,
     C_KEY, C_KEYSHADE, C_INK, C_GRID,
     C_RED, C_RED_D, C_GREEN, C_GREEN_D, C_BLUE, C_BLUE_D, C_YELLOW, C_YELLOW_D, C_BASE, C_ON_BASE,
-    C_HUE0, C_HUE1, C_HUE2, C_HUE3, C_HUE4, C_HUE5, C_COUNT   // as seis cores da atividade 4.2
+    C_HUE0, C_HUE1, C_HUE2, C_HUE3, C_HUE4, C_HUE5,
+    C_LED, C_LED_DIM, C_COUNT   // LED virtual: cor trocada em tempo de execucao   // as seis cores da atividade 4.2
 } hol_color_t;
 extern const uint32_t hol_palette_rgb[C_COUNT];
 // Cores base dos blocos 1 a 6, as mesmas do manual (blockColors em manual/v1b/v1b.js).

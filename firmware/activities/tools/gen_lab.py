@@ -70,13 +70,13 @@ def icon(kind,w,h):
         rr((38,40,66,54),2)
     return im.resize((w,h),Image.LANCZOS)
 
-BLOCKS=[('energia','ENERGIA','ENERGIA',['Acionar a chave','Comparar brilhos','Carregar a bateria','Rota da energia'],['Faça na','bancada e','aperte X']),
- ('cerebro','CÉREBRO','CÉREBRO',['Instalar o ESP32','Reiniciar e reconhecer','Blink personalizado'],['Feita no LED,','sem o display.','Aperte X']),
- ('controles','CONTROLES','CONTROLES',['Sortear uma cor','Botões e cores','Combinações'],['Feita no LED,','sem o display.','Aperte X']),
+BLOCKS=[('energia','ENERGIA','ENERGIA',['Acionar a chave','Comparar brilhos','Carregar a bateria','Rota da energia','Ver na tela'],['Bancada: X.','Na tela:','último item.']),
+ ('cerebro','CÉREBRO','CÉREBRO',['Instalar o ESP32','Reiniciar e reconhecer','Blink personalizado','Ver na tela'],['Bancada: X.','Na tela:','último item.']),
+ ('controles','CONTROLES','CONTROLES',['Sortear uma cor','Botões e cores','Combinações','Ver na tela'],['Bancada: X.','Na tela:','último item.']),
  ('display','DISPLAY','DISPLAY',['Verificar a imagem','Mudar cores','Exibir textos','Desenhar pixels','Carregar imagem'],['Para voltar,','segure','SELECT+START']),
  ('som','SOM','SOM',['Teste de som','Sons por botão','Piano','Genius'],['Para voltar,','segure','SELECT+START']),
  ('arquivos','ARMAZENAMENTO','ARQUIVOS',['Conteúdo interno','Cartão SD','Comparar origens','Do site ao console','Do console ao site'],['Para voltar,','segure','SELECT+START'])]
-RUNS=[False,False,False,True,True,True]
+RUNS=[True]*6
 def card(i):
     im=recolor(load('pilot_snes.png'),BC[i]); d=ImageDraw.Draw(im)
     R(d,250,10,60,18,fill=PAPER); txt(d,304,14,'BLOCOS',F(9),INK_C[i],'ra')

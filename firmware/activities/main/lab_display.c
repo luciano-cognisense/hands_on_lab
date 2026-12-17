@@ -29,8 +29,10 @@ void lab_display_backlight(int on){gpio_set_level(39,on?1:0);}
 void lab_display_present(const uint8_t *px,const uint32_t *palette_rgb,int colors){
  static DMA_ATTR uint16_t strip[W*STRIP];static uint32_t seen[H/STRIP];static bool first=true;
  uint16_t pal[256];for(int i=0;i<colors&&i<256;i++)pal[i]=lab_rgb565(palette_rgb[i]);
+ uint32_t seed=2166136261u;               // mudou a paleta, redesenha mesmo com os mesmos indices
+ for(int i=0;i<colors&&i<256;i++)seed=(seed^pal[i])*16777619u;
  for(int s=0;s<H/STRIP;s++){
-  const uint8_t *src=px+s*STRIP*W;uint32_t h=2166136261u;
+  const uint8_t *src=px+s*STRIP*W;uint32_t h=seed;
   for(int i=0;i<W*STRIP;i++)h=(h^src[i])*16777619u;
   if(!first&&h==seen[s])continue;
   seen[s]=h;

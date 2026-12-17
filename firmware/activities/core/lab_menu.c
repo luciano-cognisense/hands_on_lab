@@ -2,13 +2,16 @@
 #include <string.h>
 // controls.h: LEFT DOWN UP RIGHT A B SELECT START Y X
 enum { K_LEFT = 0, K_DOWN, K_UP, K_RIGHT, K_A, K_B, K_X = 9 };
-static const int ROWS[LAB_BLOCKS] = {4, 3, 3, 5, 4, 5};
+static const int ROWS[LAB_BLOCKS] = {5, 4, 4, 5, 4, 5};
 static const int FIRST[LAB_BLOCKS] = {0, 4, 7, 10, 15, 19};
-static const int MODE[LAB_BLOCKS] = {-1, -1, -1, 4, 9, 13};   // blocos 1 a 3 usam o LED (display desligado)
+// Blocos 1 a 3: bancada com o LED (display desligado); o ultimo item e a revisita na tela (modos 21, 20, 19).
+static const int MODE[LAB_BLOCKS] = {-1, -1, -1, 4, 9, 13};
 
 int lab_menu_rows(int b) { return ROWS[b]; }
-int lab_menu_bit(int b, int r) { return FIRST[b] + r; }
-int lab_menu_mode(int b, int r) { return MODE[b] < 0 ? -1 : MODE[b] + r; }
+// O item "na tela" tem bit proprio, para nao mudar o progresso ja gravado.
+int lab_menu_bit(int b, int r) { return b < 3 && r == ROWS[b] - 1 ? 24 + b : FIRST[b] + r; }
+int lab_menu_mode(int b, int r) { return b < 3 ? (r == ROWS[b] - 1 ? 21 - b : -1) : MODE[b] + r; }
+static int first_row(int b) { int n = 0; while (b--) n += ROWS[b]; return n; }
 static int is_done(const lab_menu_t *m, int b, int r) { return (m->done >> lab_menu_bit(b, r)) & 1; }
 static int count_done(const lab_menu_t *m, int b) {
     int n = 0;
@@ -90,12 +93,12 @@ void lab_menu_render(const lab_menu_t *m, hol_canvas_t *c) {
         return;
     }
     sprite(c, LAB_SPR_LIST + b, 0, 0);
-    int count = b == 1 || b == 2 ? LAB_SPR_COUNT3 : ROWS[b] == 4 ? LAB_SPR_COUNT4 : LAB_SPR_COUNT5;
+    int count = ROWS[b] == 4 ? LAB_SPR_COUNT4 : LAB_SPR_COUNT5;
     sprite(c, count + count_done(m, b), 244, 41);
     int next = next_row(m, b);
     for (int r = 0; r < ROWS[b]; r++) {
         int y = 66 + r * 22, sel = r == m->row;
-        sprite(c, LAB_SPR_ROW + lab_menu_bit(b, r) * 2 + sel, 16, y);
+        sprite(c, LAB_SPR_ROW + (first_row(b) + r) * 2 + sel, 16, y);
         if (is_done(m, b, r)) sprite(c, LAB_SPR_DONE + sel, 144, y + 4);
         else if (r == next) sprite(c, LAB_SPR_NEXT + b * 2 + sel, 144, y + 4);
     }
