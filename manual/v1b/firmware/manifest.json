@@ -1,0 +1,19 @@
+{
+  "name": "Hands On Lab activities",
+  "version": "0.4.0",
+  "chip": "ESP32-S3",
+  "flashSize": 16777216,
+  "installationEnabled": false,
+  "reason": "Aguardando valida\u00e7\u00e3o de alimenta\u00e7\u00e3o, USB e transi\u00e7\u00e3o do layout de jogos.",
+  "parts": [
+    {
+      "path": "hol_activities.bin",
+      "offset": 65536,
+      "size": 416672,
+      "sha256": "cab93bce55c12389682dd5de58a1f9478915faa2be47f65f456b261d96f82c42"
+    }
+  ],
+  "partitionTableSha256": "9e23bc8c7275814221963f06cae955022bd76fc9faa35822e61e4764b53ec24a",
+  "requiredLayout": "v1b-with-gbsp",
+  "replaces": "launcher ota_0"
+}
