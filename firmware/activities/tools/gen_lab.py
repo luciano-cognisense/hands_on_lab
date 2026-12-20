@@ -77,19 +77,25 @@ BLOCKS=[('energia','ENERGIA','ENERGIA',['Acionar a chave','Comparar brilhos','Ca
  ('som','SOM','SOM',['Teste de som','Sons por botão','Piano','Genius'],['Para voltar,','segure','SELECT+START']),
  ('arquivos','ARMAZENAMENTO','ARQUIVOS',['Conteúdo interno','Cartão SD','Comparar origens','Do site ao console','Do console ao site'],['Para voltar,','segure','SELECT+START'])]
 RUNS=[True]*6
+def light(c,t=.35): return tuple(int(v+(255-v)*t) for v in c)
 def card(i):
-    im=recolor(load('pilot_snes.png'),BC[i]); d=ImageDraw.Draw(im)
-    R(d,250,10,60,18,fill=PAPER); txt(d,304,14,'BLOCOS',F(9),INK_C[i],'ra')
-    R(d,75,45,170,137,fill=WHITE,r=6)
+    # carrossel de blocos: fundo escuro de bancada, para nao parecer o carrossel de consoles
+    DK=tuple(int(14+v*.16) for v in BC[i]); MUT=(150,160,172)
+    im,d=canvas(c=DK)
+    txt(d,16,11,'HANDS ON LAB',F(11),(240,238,230)); txt(d,304,11,'ATIVIDADES',F(11),light(BC[i]),'ra'); R(d,16,30,288,3,fill=BC[i])
+    for side,x in ((i-1,-14),(i+1,277)):
+        R(d,x,82,57,60,fill=WHITE,r=6); s=icon(BLOCKS[side%6][0],70,49)
+        im.paste(s.crop((35,0,70,49)) if x<100 else s.crop((0,0,35,49)),(6 if x<100 else 279,91))
     k,name,_,acts,_=BLOCKS[i]
-    R(d,75,40,170,6,fill=PAPER); R(d,75,45,170,137,fill=WHITE,r=6); R(d,135,42,50,5,fill=BC[i],r=2)
+    R(d,70,39,180,149,fill=BC[i],r=10); R(d,75,45,170,137,fill=WHITE,r=6)
     txt(d,86,53,'BLOCO %d'%(i+1),F(9),GRAY)
     im.paste(icon(k,116,81),(102,65))
     txt(d,160,155,name,F(15 if len(name)<12 else 13),a='mm')
-    for side,x in ((i-1,6),(i+1,279)):
-        s=icon(BLOCKS[side%6][0],70,49); im.paste(s.crop((35,0,70,49)) if x<100 else s.crop((0,0,35,49)),(x,91))
-    R(d,90,188,140,14,fill=PAPER)
-    R(d,36,219,100,18,fill=PAPER); txt(d,36,222,'ATIVIDADES',F(10))
+    for x,sg in ((58,-1),(262,1)):
+        d.line([(x-3*sg,110),(x+3*sg,117),(x-3*sg,124)],fill=light(BC[i]),width=3,joint='curve')
+    R(d,16,211,288,1,fill=(70,80,92))
+    button(im,d,'a',16); txt(d,36,222,'ATIVIDADES',F(10),(240,238,230))
+    txt(d,304,222,'<  >  ESCOLHER',F(10),MUT,'ra')
     return im
 def listbg(i):
     im,d=canvas(); k,_,short,acts,hint=BLOCKS[i]
