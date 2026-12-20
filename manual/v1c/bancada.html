@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bancada · Hands on Lab V1C</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/styles.css"><link rel="stylesheet" href="../v1b/v1b.css"><style>
+#info{margin:0 0 24px;background:#f1edfc;padding:16px 18px;font-size:14px;line-height:1.5;border-radius:12px;color:#2a2041}#info p{margin:0 0 6px}#info label{display:flex;align-items:flex-start;gap:9px;font-weight:650}#info input{flex:none;width:19px;height:19px}#info [hidden]{display:none}#status-usb{font-weight:650}#back{color:#5628a7;font-weight:750;font-size:14px}
+.manual-content{padding-top:100px}.manual-content :is(button,input,select,pre){max-width:100%}.manual-content pre{white-space:pre-wrap;overflow-wrap:anywhere}.manual-content *{min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){.manual-content{padding-top:20px}.manual-sidebar{padding:10px}.manual-sidebar>p,.manual-sidebar>small{display:none}.manual-sidebar #nav{display:flex;overflow-x:auto}.manual-sidebar #nav button{flex:0 0 auto;width:auto;min-height:42px}.manual-header .brand{font-size:17px}.manual-header{gap:8px;padding:0 14px}#back{font-size:13px}}
+</style>
+<script type="importmap">{"imports":{"../v1b/final-diagnostic.mjs":"./diagnostico.mjs"}}</script></head>
+<body class="manual-shell"><header class="manual-header"><a class="brand" href="index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span>hands on <b>lab</b></span></a><span class="manual-title">Bancada <b>Firmware V1B</b></span><a id="back" href="index.html">← Voltar ao manual</a></header>
+<main><aside class="manual-sidebar"><p>ATIVIDADES DO KIT V1B</p><nav aria-label="Blocos do manual" id="nav"></nav><p id="progress" role="status"></p><small>A revisão das atividades fica salva neste navegador. Registre os testes físicos na ficha do manual.</small></aside>
+<div class="manual-content"><section id="info"><p id="status-usb" role="status">Para abrir a bancada, use o site em HTTPS ou localhost. Se estiver com o arquivo ZIP, consulte o LEIA-ME.</p><div hidden id="guard"><p>Confirme com o responsável que o kit está preparado para USB e tem o firmware didático V1B. Transferir uma atividade altera os ajustes do console. A instalação de firmware continua desabilitada.</p><label hidden id="led-check"><input type="checkbox" id="no-screen">O display está desconectado. Na V1B, o LED e a tela compartilham o GPIO48.</label></div></section>
+<article id="content"></article></div></main>
+<script>
+const from=new URLSearchParams(location.search).get('de')?.match(/^([1-7])-(p\d{1,2}|bancada)$/);
+if(from){const slug=['energia','processador','controles','display','som','armazenamento','finalizacao'][Number(from[1])-1];document.querySelector('#back').href=slug+'/index.html#'+from[2]}
+</script>
+<script type="module" src="bancada.mjs"></script></body></html>

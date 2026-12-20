@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3">
+<title>Hands on Lab • Display V1C</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#f8f7f3;color:#1b1930;font:16px/1.58 system-ui,sans-serif}
+nav{background:white;position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,32px);padding:13px 3%;border-bottom:1px solid #dce3eb;z-index:5;font-weight:700;font-size:14px}
+nav a{color:#895300;text-decoration:none;padding:6px 0}nav a:first-child{font-size:19px;color:#1b1930;letter-spacing:-1px}nav b{color:#6544c8}
+main{width:min(92%,1040px);margin:auto}article,header{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4%;padding:42px 0;border-bottom:1px solid #ccd7e2}
+header{align-items:center}img,video{width:100%;height:auto;border-radius:14px;display:block}header img{max-width:385px;justify-self:center}
+h1,h2,h3,p,figure{margin:0 0 16px}h1,h2,h3{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(33px,5.1vw,57px)}h2{font-size:clamp(24px,3vw,32px)}
+small,.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.085em;font-size:12px;color:#1553aa}figcaption{font-size:14px;color:#474d65;white-space:pre-wrap;font-weight:560;margin-top:10px}
+article figure{position:sticky;top:92px}.check{padding:16px 19px;border-radius:13px;background:#fff0c6}.check small{display:block;margin-bottom:5px}
+button,input{font:inherit;min-height:44px;border:1px solid #bdcee4;border-radius:10px;padding:8px 10px;cursor:pointer}button{background:white;color:#134b96;font-size:14px;font-weight:bold}button:hover{background:#dceaff}.primary{background:#175bbd;color:white}.primary:hover{background:#10458f}
+#sim{background:white;padding:clamp(16px,4vw,35px);border:1px solid #cee1f6;border-radius:18px;margin:24px 0 36px}
+.lamp{background:#121e34;color:white;border-radius:16px;padding:25px 18px;text-align:center;min-height:240px}
+#led{display:block;width:56px;height:56px;border-radius:50%;background:#334c69;margin:14px auto 27px;outline:6px solid #263f59}
+#track{height:24px;position:relative;background:#354762;margin:18px auto;border-radius:5px}
+#cursor{position:absolute;width:2px;height:34px;top:-5px;background:#ffdc71;left:0}
+#fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label{font-size:13px;font-weight:700;flex:1}input{display:block;width:100%;min-width:80px;background:white;color:#1b1930}input[type=color]{padding:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#measure{font-weight:700;color:#114e99;font-size:15px}
+details{margin:18px 0}summary{font-weight:bold;cursor:pointer;color:#175bbd}video{max-width:400px;margin:16px auto}footer{margin:28px 0 44px;font-size:14px}
+@media(max-width:740px){nav{font-size:12px}nav a:first-child{font-size:16px}article,header{display:flex;flex-direction:column;gap:12px;padding:26px 0}article figure{position:static}header img{width:min(74%,315px);align-self:center}article figure,article>div{width:100%}#sim figure{margin-bottom:4px}#fields{gap:6px}}
+@media(max-width:375px){nav{gap:8px}nav a:first-child{font-size:14px}label{font-size:12px}input{min-width:66px}}
+a,small,.eyebrow,nav a,button{color:#805000}nav a:first-child{font-size:14px}nav{gap:clamp(10px,3vw,25px)}
+#sim{margin:22px auto;max-width:660px;padding:14px}#lcd{width:100%;display:block;image-rendering:pixelated;margin:12px auto;border-radius:5px}select{width:100%;font:inherit;background:#fff9e8;padding:10px;border-radius:7px}
+#pad{display:flex;gap:6px;flex-wrap:wrap}#pad button{min-width:37px;flex:1;padding:2px;touch-action:none;user-select:none;background:#fff0c6;font-size:19px;color:#33250d}#pad button:active{background:#f2b824}#hint{font-size:15px;margin:13px 0}#msgbox{padding:7px}#msg{cursor:text}video{max-width:590px}#p17 input{margin-bottom:12px;cursor:text}
+@media(max-width:370px){#pad{gap:3px}#pad button{min-width:32px}}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head><body id="top"><nav><a href="../index.html">Índice</a><a href="#p1">Montar</a><a href="#sim">Simular</a><a href="#video">Vídeo</a><a href="#p18">Rever</a></nav>
+<main><header><div><p class="eyebrow">V1C • Bloco 04</p><h1>Display</h1><h2>Como o console transforma dados em imagens?</h2><p>Encaixe a tela e explore cinco atividades. Comece com o kit desligado, sem bateria e sem cabo USB.</p><p class="check">A capa e a superfície do vidro receberam tratamento com IA. A posição dos encaixes está marcada nas fotos de bancada.</p></div><img src="fotos/capa.jpg" alt="Display montado"></header><article id="p1"><figure><img loading="lazy" src="fotos/etapa-1.jpg" width="1194" height="744" alt="Prepare a bancada"><figcaption>1  Chave em OFF      2  Suporte vazio • detalhes do Bloco 1</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 01 de 18</p><h2>Prepare a bancada</h2>
+ <p>Coloque a chave em OFF. Desconecte os cabos USB e peça ao responsável que retire a bateria. Deixe o ESP32-S3 e os módulos dos blocos anteriores encaixados.</p><small>Entenda</small><p>A tela se conecta a vários pontos da placa ao mesmo tempo. Um pino deslocado pode ligar dois pontos que deveriam ficar separados. Faça todos os ajustes com a placa sem energia.</p>
+ <div class="check"><small>Confira</small>Escolha uma superfície limpa, seca e estável. Apoie a placa de modo que os componentes do verso não recebam o peso do encaixe.</div></div></article><article id="p2"><figure><img loading="lazy" src="fotos/etapa-2.jpg" width="1194" height="744" alt="Localize o lugar da tela"><figcaption>1  Módulo do display      2  Área DISPLAY 2.4 na placa principal</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 02 de 18</p><h2>Localize o lugar da tela</h2>
+ <p>Deixe os botões brancos perto de você. Coloque o display ao lado da placa, com o vidro voltado para cima e a fileira mais longa de contatos à direita.</p><small>Entenda</small><p>A tela de 2,4 polegadas fica na horizontal. Esse número indica a medida da diagonal. A resolução descreve outra coisa, a quantidade de pontos que formam a imagem.</p>
+ <div class="check"><small>Confira</small>Encontre a faixa dourada junto à borda direita do vidro. Ela é flexível e delicada. Segure o módulo pelas bordas rígidas da placa vermelha.</div></div></article><article id="p3"><figure><img loading="lazy" src="fotos/etapa-3.jpg" width="1194" height="744" alt="Compare as duas fileiras"><figcaption>1  Lado curto, à esquerda      2  Lado longo, à direita</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 03 de 18</p><h2>Compare as duas fileiras</h2>
+ <p>Olhe as soldas nas bordas do módulo. Há quatro posições à esquerda e quatorze à direita. Na placa verde, procure um conector preto curto e um longo nas mesmas posições.</p><small>Entenda</small><p>Os pinos ficam embaixo da placa vermelha. As soldas visíveis por cima ajudam a localizar suas pontas. Use o tamanho das fileiras para descobrir a orientação antes de aproximar as peças.</p>
+ <div class="check"><small>Confira</small>Se a fileira longa estiver do lado dos botões pretos, gire o módulo meia volta no plano da mesa. Mantenha o vidro voltado para cima.</div></div></article><article id="p4"><figure><img loading="lazy" src="fotos/etapa-4.jpg" width="1194" height="744" alt="Alinhe antes de pressionar"><figcaption>1  Fileira curta      2  Fileira longa      3  Conector longo da placa</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 04 de 18</p><h2>Alinhe antes de pressionar</h2>
+ <p>Segure a placa vermelha pelas duas bordas. Aproxime o módulo sem fazer força. Observe de lado e coloque o primeiro e o último pino de cada fileira sobre as aberturas correspondentes.</p><small>Entenda</small><p>A foto mostra a aproximação. Para encaixar, deixe o módulo paralelo à placa verde. Alinhe as duas fileiras ao mesmo tempo para evitar que um lado entre torto.</p>
+ <div class="check"><small>Confira</small>Confira a extremidade de cima e a de baixo de cada conector. Algum pino ficou por fora? Se ficou, afaste o módulo e alinhe outra vez.</div></div></article><article id="p5"><figure><img loading="lazy" src="fotos/etapa-5.jpg" width="1194" height="744" alt="Evite o desvio de uma posição"><figcaption>Vista de lado • exemplo simplificado com quatro pinos.</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 05 de 18</p><h2>Evite o desvio de uma posição</h2>
+ <p>Compare os dois desenhos. No da direita, um pino fica fora do conector e sobra uma abertura vazia. Mesmo um desvio tão pequeno já muda o caminho dos sinais.</p><small>Entenda</small><p>Com os pinos alinhados, pressione levemente as bordas rígidas da placa vermelha, perto dos conectores. Alterne os lados em pequenos movimentos. Mantenha os dedos longe do vidro e da faixa dourada.</p>
+ <div class="check"><small>Se sentir resistência</small>Pare se um lado travar ou se a placa começar a curvar. Com tudo desligado, peça ajuda para conferir se algum pino entortou.</div></div></article><article id="p6"><figure><img loading="lazy" src="fotos/etapa-6.jpg" width="1194" height="744" alt="Confira o encaixe"><figcaption>1 e 2  Bordas do módulo      3  Espaço livre acima dos botões</figcaption></figure>
+ <div><p class="eyebrow">4.0   Montagem • Passo 06 de 18</p><h2>Confira o encaixe</h2>
+ <p>Compare a posição do display com a foto. A faixa dourada fica à direita e a inscrição HANDS ON LAB continua visível. Observe agora o conjunto de perfil, dos dois lados.</p><small>Entenda</small><p>As duas placas devem ficar paralelas. Pode haver espaço entre elas por causa dos conectores. Não tente fechar esse espaço pressionando o centro da tela.</p>
+ <div class="check"><small>Confira</small>Confira se os pinos entraram nas duas fileiras e se os botões se movem livremente. Para tirar marcas do vidro, use uma microfibra limpa e seca, sem fazer força.</div></div></article><article id="p7"><figure><img loading="lazy" src="fotos/etapa-7.jpg" width="1194" height="744" alt="Escolha como acompanhar"><figcaption>Comandos do menu didático • disponíveis em kits preparados.</figcaption></figure>
+ <div><p class="eyebrow">4.0   Preparação • Passo 07 de 18</p><h2>Escolha como acompanhar</h2>
+ <p>Use as telas ilustradas ou o simulador para começar. Para testar no console, o responsável deve confirmar o encaixe, a alimentação e uma versão do firmware didático compatível com o display.</p><small>Entenda</small><p>Se o kit tiver o menu didático, escolha Display com esquerda ou direita e aperte A. Escolha a atividade com cima ou baixo e aperte A outra vez. Para voltar à lista, segure SELECT e START juntos por cerca de 1,5 segundo.</p>
+ <div class="check"><small>Antes de ligar</small>Esse atalho funciona nas atividades abertas pelo menu. Se o kit iniciar em outro programa ou no Blink, peça ajuda. A instalação pelo site continua desabilitada.</div></div></article><article id="p8"><figure><img loading="lazy" src="fotos/etapa-8.jpg" width="1194" height="744" alt="Como a imagem chega à tela?"><figcaption>SPI sincroniza os dados. A iluminação tem um controle separado.</figcaption></figure>
+ <div><p class="eyebrow">4.0   Conceito • Passo 08 de 18</p><h2>Como a imagem chega à tela?</h2>
+ <p>Imagine uma fileira de pontos coloridos. Como o display sabe qual cor colocar em cada posição? O ESP32-S3 informa onde começar e envia os valores das cores em sequência.</p><small>Entenda</small><p>Na comunicação SPI, um sinal chamado clock marca o ritmo da transmissão. A linha de dados leva os valores. Um terceiro sinal indica se a tela recebe uma instrução ou dados, como as cores dos pixels.</p>
+ <div class="check"><small>Lembre do Bloco 3</small>No kit, o GPIO48 passa a fornecer o clock do display. O LED RGB do verso pode reagir a esses pulsos. Use a imagem da tela para avaliar esta etapa.</div></div></article>
+<div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Bancada do console</strong><p>Use a tela já instalada. Escolha a atividade e confira o resultado no display.</p><div><a class="lab-link" href="../bancada.html?de=4-bancada#bloco-4-atividade-1">4.1 · Imagem</a><a class="lab-link" href="../bancada.html?de=4-bancada#bloco-4-atividade-2">4.2 · Cores</a><a class="lab-link" href="../bancada.html?de=4-bancada#bloco-4-atividade-3">4.3 · Texto</a><a class="lab-link" href="../bancada.html?de=4-bancada#bloco-4-atividade-4">4.4 · Desenho</a><a class="lab-link" href="../bancada.html?de=4-bancada#bloco-4-atividade-5">4.5 · Galeria</a></div></div><section id="sim"><h2>Experimente a tela</h2><select id="mode" aria-label="Atividade">
+<option value="1">4.1 • Imagem de teste</option><option value="2">4.2 • Cores</option><option value="3">4.3 • Texto</option><option value="4">4.4 • Pixels</option><option value="5">4.5 • Galeria</option></select>
+<label id="msgbox" hidden>Mensagem sem acentos<input maxlength="64" id="msg" value="LAB 4"></label>
+<canvas id="lcd" width="320" height="240" aria-label="Simulação do display de 320 por 240 pixels"></canvas>
+<div id="pad"><button data-k="L" aria-label="Esquerda">←</button><button data-k="U" aria-label="Cima">↑</button><button data-k="D" aria-label="Baixo">↓</button><button data-k="R" aria-label="Direita">→</button><button data-k="A">A</button><button data-k="B">B</button><button data-k="X">X</button></div>
+<p id="hint"></p><button id="restart">Reiniciar atividade</button><p>Prévia local, sem USB. Use os botões na tela ou o teclado. Ao mudar de atividade, o desenho é apagado.</p></section><article id="p9"><figure><img loading="lazy" src="fotos/etapa-9.jpg" width="1194" height="744" alt="Procure os quatro cantos"><figcaption>Prévia do código • as marcas brancas delimitam os quatro cantos.</figcaption></figure>
+ <div><p class="eyebrow">4.1   Imagem de teste • Passo 09 de 18</p><h2>Procure os quatro cantos</h2>
+ <p>Abra a atividade 4.1. Confira se o título está no alto e a palavra GRANDE está na posição de leitura. Localize as sete faixas coloridas, as linhas finas e o pequeno quadriculado à direita.</p><small>Entenda</small><p>A tela tem 320 colunas e 240 linhas. Cada cruzamento é um pixel, um ponto de cor. São 76.800 pontos. O programa usa linhas com um pixel de largura para mostrar detalhes bem pequenos.</p>
+ <div class="check"><small>Confira</small>Na versão em movimento, acompanhe o ponto amarelo. Se a imagem estiver invertida ou cortada, desligue e peça para conferir a orientação e a configuração do display.</div><p><a data-go="1" href="#sim">Simular 4.1</a></p><a class="lab-link" href="../bancada.html?de=4-p9#bloco-4-atividade-1">Bancada USB · 4.1 →</a></div></article><article id="p10"><figure><img loading="lazy" src="fotos/etapa-10.jpg" width="1194" height="744" alt="Separe luz e informação"><figcaption>À esquerda, A solto. À direita, a luz de fundo apagada com A.</figcaption></figure>
+ <div><p class="eyebrow">4.1   Imagem de teste • Passo 10 de 18</p><h2>Separe luz e informação</h2>
+ <p>Antes de apertar A, preveja o que acontecerá com o ponto amarelo. Segure A por um instante e solte. Observe se a imagem volta e se o ponto continuou seu percurso.</p><small>Entenda</small><p>O programa continua calculando a imagem enquanto apaga a luz atrás do painel. A iluminação torna a imagem visível. Uma tela clara e sem desenho confirma apenas que há luz.</p>
+ <div class="check"><small>Resultado esperado</small>Se a imagem não voltar, solte A e desligue. Peça ao responsável que confira o programa e os encaixes sem alimentação. Na lista de atividades, use X para marcar 4.1 após a conferência visual.</div><p><a data-go="1" href="#sim">Simular 4.1</a></p><a class="lab-link" href="../bancada.html?de=4-p10#bloco-4-atividade-1">Bancada USB · 4.1 →</a></div></article><article id="p11"><figure><img loading="lazy" src="fotos/etapa-11.jpg" width="1194" height="744" alt="Preveja a próxima cor"><figcaption>Laranja no exemplo • vermelho 249, verde 115 e azul 22.</figcaption></figure>
+ <div><p class="eyebrow">4.2   Cores • Passo 11 de 18</p><h2>Preveja a próxima cor</h2>
+ <p>Comece no vermelho e pressione a direção direita uma vez. Compare o laranja com as três barras. Avance pelo amarelo, verde, azul e roxo. Antes de avançar outra vez, arrisque a próxima cor.</p><small>Entenda</small><p>RGB é a combinação de vermelho, verde e azul. Cada barra vai de 0 a 255. No laranja, o vermelho é forte, o verde é intermediário e o azul é baixo. No formato RGB565, o display usa 5 bits para o vermelho, 6 para o verde e 5 para o azul.</p>
+ <div class="check"><small>Confira</small>Depois do roxo, a sequência volta ao vermelho. Pressione esquerda para voltar ao roxo. Verifique se há um ponto sob cada uma das seis amostras.</div><p><a data-go="2" href="#sim">Simular 4.2</a></p><a class="lab-link" href="../bancada.html?de=4-p11#bloco-4-atividade-2">Bancada USB · 4.2 →</a></div></article><article id="p12"><figure><img loading="lazy" src="fotos/etapa-12.jpg" width="1194" height="744" alt="Escreva uma mensagem"><figcaption>LAB 4 tem cinco caracteres. O espaço também ocupa uma posição.</figcaption></figure>
+ <div><p class="eyebrow">4.3   Texto • Passo 12 de 18</p><h2>Escreva uma mensagem</h2>
+ <p>Na simulação, escreva LAB 4. No site de desenvolvimento, use o campo “Texto do display”. Prefira letras sem acentos, números e espaços. O limite é de 64 caracteres simples.</p><small>Entenda</small><p>Na bancada com USB já validado, o responsável pode usar “Conectar ao console” e “Transferir atividade”. Ao mudar de modo, aguarde a confirmação e reinicie. Se 4.3 já estiver aberta, envie um texto diferente e observe a mudança.</p>
+ <div class="check"><small>Observe a letra</small>Selecione o L com esquerda ou direita. Conte os pontos na grade de 5 por 7. O espaço separa as palavras, mas a ampliação pula os espaços.</div><p><a data-go="3" href="#sim">Simular 4.3</a></p><a class="lab-link" href="../bancada.html?de=4-p12#bloco-4-atividade-3">Bancada USB · 4.3 →</a></div></article><article id="p13"><figure><img loading="lazy" src="fotos/etapa-13.jpg" width="1194" height="744" alt="Encontre o cursor"><figcaption>Ponto de partida • coluna X = 16 e linha Y = 12.</figcaption></figure>
+ <div><p class="eyebrow">4.4   Pixels • Passo 13 de 18</p><h2>Encontre o cursor</h2>
+ <p>Localize o quadrado que pisca no centro da grade. Aperte direita uma vez e veja o valor de X. Volte para a esquerda. Aperte baixo uma vez e veja o valor de Y. Volte para cima.</p><small>Entenda</small><p>A grade tem 32 colunas e 24 linhas. A contagem começa no zero, no canto superior esquerdo. X aumenta para a direita e Y aumenta para baixo. Cada célula aparece ampliada para facilitar o desenho.</p>
+ <div class="check"><small>Antes de desenhar</small>O último ponto fica em X = 31 e Y = 23. Volte a (16, 12) para começar a letra L. O botão azul X muda a tinta e não desloca o cursor.</div><p><a data-go="4" href="#sim">Simular 4.4</a></p><a class="lab-link" href="../bancada.html?de=4-p13#bloco-4-atividade-4">Bancada USB · 4.4 →</a></div></article><article id="p14"><figure><img loading="lazy" src="fotos/etapa-14.jpg" width="1194" height="744" alt="Desenhe um L de duas cores"><figcaption>O desenho pronto • X = 20, Y = 17 e dez células pintadas.</figcaption></figure>
+ <div><p class="eyebrow">4.4   Pixels • Passo 14 de 18</p><h2>Desenhe um L de duas cores</h2>
+ <p>Na grade vazia, aperte A em (16, 12). Mantenha A pressionado e dê cinco toques separados para baixo. Solte A. Você já pintou seis células. Aperte X uma vez para trocar a cor.</p><small>Entenda</small><p>Avance uma casa para a direita com A solto. Aperte A para pintar a primeira casa verde. Mantendo A pressionado, dê mais três toques para a direita. Solte A e confira o contador. O canto do L continua vermelho.</p>
+ <div class="check"><small>Teste e corrija</small>Aperte B para apagar a última casa. O contador cai para nove. Pinte de novo com A e procure a letra em tamanho real no quadrinho à direita.</div><p><a data-go="4" href="#sim">Simular 4.4</a></p><a class="lab-link" href="../bancada.html?de=4-p14#bloco-4-atividade-4">Bancada USB · 4.4 →</a></div></article><article id="p15"><figure><img loading="lazy" src="fotos/etapa-15.jpg" width="1194" height="744" alt="Percorra as três imagens"><figcaption>A paisagem é a primeira imagem. Use a seta para a direita.</figcaption></figure>
+ <div><p class="eyebrow">4.5   Galeria • Passo 15 de 18</p><h2>Percorra as três imagens</h2>
+ <p>Avance para a figura de um circuito. Avance novamente até encontrar o alvo e observe o formato dos anéis. Pressione esquerda para voltar ao circuito e direita para rever o alvo.</p><small>Entenda</small><p>O programa calcula as cores de cada imagem a partir da posição dos pontos. Por isso, os três exemplos funcionam sem cartão de memória e sem enviar uma foto pelo computador.</p>
+ <div class="check"><small>Faça uma previsão</small>O alvo ocupa uma área de 192 × 144 pixels. Antes de segurar A, imagine o que acontecerá com o círculo se a largura aumentar e a altura diminuir.</div><p><a data-go="5" href="#sim">Simular 4.5</a></p><a class="lab-link" href="../bancada.html?de=4-p15#bloco-4-atividade-5">Bancada USB · 4.5 →</a></div></article><article id="p16"><figure><img loading="lazy" src="fotos/etapa-16.jpg" width="1194" height="744" alt="Por que o círculo vira uma elipse?"><figcaption>A solto • 192 × 144 pixels       A pressionado • 300 × 104 pixels</figcaption></figure>
+ <div><p class="eyebrow">4.5   Galeria • Passo 16 de 18</p><h2>Por que o círculo vira uma elipse?</h2>
+ <p>Segure A com o alvo visível. Os anéis ficam mais largos e mais baixos. Solte A e observe o círculo voltar. Repita o teste na paisagem e compare a forma do sol.</p><small>Entenda</small><p>A imagem original tem quatro unidades de largura para cada três de altura. A tela de 320 × 240 tem a mesma proporção. Para ampliar sem deformar, largura e altura precisam crescer pelo mesmo fator.</p>
+ <div class="check"><small>Desafio</small>Uma imagem com 256 pixels de largura manteria a proporção com 192 ou 144 de altura? Divida 256 por 4 e multiplique por 3 para conferir.</div><p><a data-go="5" href="#sim">Simular 4.5</a></p><a class="lab-link" href="../bancada.html?de=4-p16#bloco-4-atividade-5">Bancada USB · 4.5 →</a></div></article><article id="p17"><figure><label>Ao segurar A em 4.1<input maxlength="52"></label><label>Depois de roxo em 4.2<input maxlength="52"></label><label>Fim do L em 4.4 (X, Y)<input maxlength="52"></label><label>Forma do alvo com A em 4.5<input maxlength="52"></label><figcaption>Preencha os quatro campos no PDF ou use um caderno.</figcaption></figure>
+ <div><p class="eyebrow">Revisão • Passo 17 de 18</p><h2>Registre o que observou</h2>
+ <p>Registre uma observação de cada teste sem consultar as legendas. Depois, volte às atividades e confira. Se usou o vídeo ou o simulador, identifique essa fonte nas anotações.</p><small>Entenda</small><p>Você já consegue diferenciar uma falha de iluminação de uma imagem deformada. No primeiro caso, verifique a luz de fundo. No segundo, compare a proporção do desenho com a área escolhida para exibi-lo.</p>
+ <div class="check"><small>Conte com suas palavras</small>Explique a alguém por que 32 × 24 células de desenho e 320 × 240 pixels de tela podem representar o mesmo L em tamanhos diferentes.</div></div></article><article id="p18"><figure><img loading="lazy" src="fotos/etapa-18.jpg" width="1194" height="744" alt="Volte aos três primeiros blocos"><p><a href="../energia/index.html#retomada">1.5 • Energia</a> &nbsp; <a href="../processador/index.html#retomada">2.4 • ESP32</a> &nbsp; <a href="../controles/index.html#p16">3.4 • Botões</a></p><figcaption>As três atividades usam o display que você acabou de instalar.</figcaption></figure>
+ <div><p class="eyebrow">Retomadas • Passo 18 de 18</p><h2>Volte aos três primeiros blocos</h2>
+ <p>Se estiverem disponíveis no menu, abra as atividades 1.5, 2.4 e 3.4. Na primeira, simule a chave com A. Na segunda, reinicie o Blink virtual com A e observe os pulsos. Na terceira, pressione os dez botões.</p><small>Entenda</small><p>Agora a própria tela mostra como o console funciona. Na atividade 3.4, segure SELECT e cima. Procure os zeros nas entradas 16 e 7. Eles indicam quais botões estão pressionados.</p>
+ <div class="check"><small>Próximo bloco • Som</small>Antes do Bloco 5, coloque a chave em OFF, desconecte os cabos e peça ao responsável que retire a bateria. Mantenha o display montado.</div></div></article>
+<section id="video"><h2>Veja as cinco atividades</h2><video src="display.mp4" controls playsinline preload="metadata"></video></section>
+<div class="journey-links"><a href="../controles/index.html">← Controles</a><a href="../som/index.html">Próximo · Som →</a></div><footer><a href="../index.html">Voltar ao índice</a> · <a href="#top">Início do bloco</a></footer></main><script>'use strict';
+const $=id=>document.getElementById(id),lcdElement=$('lcd'),ctx=lcdElement.getContext('2d');
+const glyph={"65": [14, 17, 17, 31, 17, 17, 17], "66": [30, 17, 17, 30, 17, 17, 30], "67": [14, 17, 16, 16, 16, 17, 14], "68": [30, 17, 17, 17, 17, 17, 30], "69": [31, 16, 16, 30, 16, 16, 31], "70": [31, 16, 16, 30, 16, 16, 16], "71": [14, 17, 16, 23, 17, 17, 15], "72": [17, 17, 17, 31, 17, 17, 17], "73": [14, 4, 4, 4, 4, 4, 14], "74": [7, 2, 2, 2, 2, 18, 12], "75": [17, 18, 20, 24, 20, 18, 17], "76": [16, 16, 16, 16, 16, 16, 31], "77": [17, 27, 21, 21, 17, 17, 17], "78": [17, 25, 21, 19, 17, 17, 17], "79": [14, 17, 17, 17, 17, 17, 14], "80": [30, 17, 17, 30, 16, 16, 16], "81": [14, 17, 17, 17, 21, 18, 13], "82": [30, 17, 17, 30, 20, 18, 17], "83": [15, 16, 16, 14, 1, 1, 30], "84": [31, 4, 4, 4, 4, 4, 4], "85": [17, 17, 17, 17, 17, 17, 14], "86": [17, 17, 17, 17, 17, 10, 4], "87": [17, 17, 17, 21, 21, 21, 10], "88": [17, 17, 10, 4, 10, 17, 17], "89": [17, 17, 10, 4, 4, 4, 4], "90": [31, 1, 2, 4, 8, 16, 31], "48": [14, 17, 19, 21, 25, 17, 14], "49": [4, 12, 4, 4, 4, 4, 14], "50": [14, 17, 1, 2, 4, 8, 31], "51": [30, 1, 1, 14, 1, 1, 30], "52": [2, 6, 10, 18, 31, 2, 2], "53": [31, 16, 30, 1, 1, 17, 14], "54": [6, 8, 16, 30, 17, 17, 14], "55": [31, 1, 2, 4, 8, 8, 8], "56": [14, 17, 17, 14, 17, 17, 14], "57": [14, 17, 17, 15, 1, 2, 12], "45": [0, 0, 0, 31, 0, 0, 0], "43": [0, 4, 4, 31, 4, 4, 0], "46": [0, 0, 0, 0, 0, 12, 12], "44": [0, 0, 0, 0, 12, 4, 8], "58": [0, 12, 12, 0, 12, 12, 0], "47": [1, 2, 2, 4, 8, 8, 16], "33": [4, 4, 4, 4, 4, 0, 4], "63": [14, 17, 1, 6, 4, 0, 4], "32": [0, 0, 0, 0, 0, 0, 0], "60": [2, 6, 14, 30, 14, 6, 2], "62": [8, 12, 14, 15, 14, 12, 8], "94": [0, 4, 14, 31, 0, 0, 0], "95": [0, 0, 31, 14, 4, 0, 0], "199": [14, 17, 16, 16, 17, 14, 4], "34": [10, 10, 10, 0, 0, 0, 0], "35": [10, 10, 31, 10, 31, 10, 10], "36": [4, 15, 20, 14, 5, 30, 4], "37": [24, 25, 2, 4, 8, 19, 3], "38": [12, 18, 20, 8, 21, 18, 13], "39": [4, 4, 8, 0, 0, 0, 0], "40": [2, 4, 8, 8, 8, 4, 2], "41": [8, 4, 2, 2, 2, 4, 8], "42": [0, 4, 21, 14, 21, 4, 0], "59": [0, 12, 12, 0, 12, 4, 8], "61": [0, 0, 31, 0, 31, 0, 0], "64": [14, 17, 1, 13, 21, 21, 14], "91": [14, 8, 8, 8, 8, 8, 14], "92": [0, 16, 8, 4, 2, 1, 0], "93": [14, 2, 2, 2, 2, 2, 14], "123": [2, 4, 4, 8, 4, 4, 2], "124": [4, 4, 4, 4, 4, 4, 4], "125": [8, 4, 4, 2, 4, 4, 8], "126": [0, 0, 8, 21, 2, 0, 0], "96": [8, 4, 2, 0, 0, 0, 0], "193": [14, 17, 17, 31, 17, 17, 17], "201": [31, 16, 16, 30, 16, 16, 31], "205": [14, 4, 4, 4, 4, 4, 14], "211": [14, 17, 17, 17, 17, 17, 14], "218": [17, 17, 17, 17, 17, 17, 14], "213": [14, 17, 17, 17, 17, 17, 14], "192": [14, 17, 17, 31, 17, 17, 17], "194": [14, 17, 17, 31, 17, 17, 17], "202": [31, 16, 16, 30, 16, 16, 31], "212": [14, 17, 17, 17, 17, 17, 14], "195": [14, 17, 17, 31, 17, 17, 17]};
+const frames={},ink=['#f03c58','#20c45e','#3880f0','#f8cc10','#f0ecd8'];
+let mode=1,index=0,seen=1,x=16,y=12,tint=0,held=new Set(),msg='LAB 4',letter=0,last=0,grid=new Uint8Array(768);
+const names=['','Imagem de teste','Cores','Texto','Pixels','Galeria'];
+const hints=['','Segure A para apagar a luz de fundo. Solte para ver o ponto em movimento.','Percorra as seis cores com as setas. Compare as barras RGB.','Escreva até 64 caracteres simples. Use as setas para ampliar uma letra.','A pinta e B apaga. Use X para trocar a tinta. Mantenha A pressionado ao mover o cursor para traçar uma linha.','Percorra as três figuras com as setas. Segure A para esticar a imagem.'];
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+function text(x,y,s,scale=1,col='#f0ecd8'){
+ for(const letter of String(s).toUpperCase()){const rows=glyph[letter.charCodeAt(0)]||[];rows.forEach((row,j)=>{for(let b=0;b<5;b++)if(row&(16>>b))box(x+scale*b,y+j*scale,scale,scale,col);});x+=6*scale;}
+}
+function heighten(){
+ box(6,29,308,80,'#443409');box(16,120,72,86,'#443409');box(103,151,210,22,'#281e08');
+ const pick=msg.replaceAll(' ','')[letter]||'';
+ let col=0,row=0,k=0;
+ for(let i=0;i<msg.length&&row<3;i++){
+  if(msg[i]===' '){if(col)col++;continue;}
+  const len=msg.slice(i).split(' ')[0].length;
+  if(col>=24||(col&&col+len>24&&len<=24)){col=0;row++;if(row===3)break;}
+  if(k===letter)box(14+col*12,38+row*22,14,18,'#f0a830');
+  text(16+col*12,40+row*22,msg[i],2,k===letter?'#101416':'#f0ecd8');k++;col++;
+ }
+ if(!msg.trim())text(16,40,'SEM MENSAGEM',2);
+ text(26,128,pick,10,'#f8f0c0');for(let i=0;i<=7;i++)box(26,128+i*10,51,1,'#6a5318');for(let i=0;i<=5;i++)box(26+i*10,128,1,71,'#6a5318');
+ text(108,158,'CARACTERES: '+msg.length+' DE 64',1,'#f8f0c0');
+ box(103,174,217,15,'#281e08');text(108,178,'SIMULACAO LOCAL',1,'#38e078');
+}
+function draw(){
+ const key=['','test','color'+index,'text','start',(held.has('A')?'wide':'gallery')+index][mode];
+ if(!frames[key]||!frames[key].naturalWidth)return;
+ ctx.drawImage(frames[key],0,0);
+ if(mode===1){
+  if(held.has('A'))box(0,0,320,240,'#080808');
+  else{box(8,181,304,15,'#281e08');ctx.beginPath();ctx.arc(20+280-Math.abs(performance.now()/8%560-280),188,6,0,Math.PI*2);ctx.fillStyle='#f0a830';ctx.fill();}
+ }
+ if(mode===2){box(32,214,254,8,'#281e08');for(let i=0;i<6;i++)if(seen&(1<<i))box(58+38*i,215,4,4,'#fff3c4');}
+ if(mode===3)heighten();
+ if(mode===4){
+  box(3,27,258,194,'#795b12');box(264,29,51,31,'#443409');box(265,110,50,21,'#443409');
+  grid.forEach((v,i)=>{const c=v?ink[v-1]:'#101416';box(4+i%32*8,28+(i>>5)*8,7,7,c);box(275+i%32,150+(i>>5),1,1,c);});
+  ctx.strokeStyle='#fff3c4';ctx.lineWidth=2;ctx.strokeRect(3+8*x,27+8*y,9,9);
+  text(271,34,'X '+x);text(271,46,'Y '+y);box(279,75,24,16,ink[tint]);
+  const count=String(grid.filter(v=>v).length);text(292-count.length*6,113,count,2);
+ }
+ box(10,225,300,13,'#281e08');text(70,228,'HANDS ON LAB / SIMULACAO LOCAL',1,'#ffdc86');
+}
+function change(delta){const n=mode===2?6:mode===5?3:Math.max(1,msg.replaceAll(' ','').length);
+ if(mode===3){letter=(letter+n+delta)%n;last=performance.now()+2000;}
+ else {index=(index+n+delta)%n;seen|=1<<index;}}
+function eventKey(k,down){
+ if(down){
+  held.add(k);
+  if(mode===4){
+   x=Math.max(0,Math.min(31,x+(k==='R')-(k==='L')));
+   y=Math.max(0,Math.min(23,y+(k==='D')-(k==='U')));
+   if(k==='X')tint=(tint+1)%5;
+   if(held.has('A'))grid[32*y+x]=1+tint;
+   if(held.has('B'))grid[32*y+x]=0;
+  }else if(k==='R'||k==='L')change(k==='R'?1:-1);
+ }else held.delete(k);
+ draw();
+}
+function reset(){
+ mode=Number($('mode').value);index=letter=tint=0;seen=1;held.clear();x=16;y=12;grid.fill(0);
+ $('msgbox').hidden=mode!==3;$('hint').textContent=hints[mode];last=performance.now();
+ document.querySelectorAll('[data-k]').forEach(b=>b.hidden=!['','A','LR','LR','UDLRABX','LRA'][mode].includes(b.dataset.k));draw();
+}
+const timers={};
+function press(k,down){clearTimeout(timers[k]);eventKey(k,down);
+ if(mode===4&&down&&'UDLR'.includes(k)){const repeat=()=>{if(mode===4&&held.has(k)){eventKey(k,true);timers[k]=setTimeout(repeat,90);}};timers[k]=setTimeout(repeat,340);}
+}
+for(const b of document.querySelectorAll('[data-k]')){
+ const k=b.dataset.k;
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(k,true);};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>press(k,false);
+ b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail){press(k,true);setTimeout(()=>press(k,false),250);}};
+}
+function keyboard(e){const k={ArrowLeft:'L',ArrowUp:'U',ArrowRight:'R',ArrowDown:'D',a:'A',b:'B',x:'X'}[e.key];
+ if(!k||document.activeElement===$('msg')||document.activeElement===$('mode')||!$('sim').getBoundingClientRect)return;
+ const r=$('sim').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ e.preventDefault();if(!e.repeat)press(k,e.type==='keydown');}
+window.addEventListener('keydown',keyboard);window.addEventListener('keyup',keyboard);
+window.addEventListener('blur',()=>{held.clear();draw();});
+$('mode').onchange=reset;$('restart').onclick=reset;
+$('msg').oninput=e=>{const s=e.target.value;msg=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^ -~]/g,'').slice(0,64);e.target.value=msg;letter=0;last=performance.now();draw();};
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{$('mode').value=a.dataset.go;reset();});
+for(const k of ['test','text','start',...Array.from({length:6},(_,j)=>'color'+j),'gallery0','gallery1','gallery2','wide0','wide1','wide2']){
+ const img=new Image;frames[k]=img;img.onload=draw;img.src='telas/'+k+'.png';
+}
+reset();
+setInterval(()=>{if(mode===3&&performance.now()-last>=900){letter=(letter+1)%Math.max(1,msg.replaceAll(' ','').length);last=performance.now();draw();}else if(mode===1)draw();},40);
+</script></body></html>

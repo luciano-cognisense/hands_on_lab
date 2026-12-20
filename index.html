@@ -10,20 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css?v=4">
-</head>
+<style>
+.site-header nav{gap:clamp(12px,1.65vw,28px);align-items:center}.vnew{color:#603ac7;font-weight:800}
+.vfinish{margin-top:18px;background:#272039;color:white;display:flex;align-items:center;gap:22px;padding:24px;border-radius:18px;flex-wrap:wrap}.vfinish span{color:#d4c5ff;font-size:14px}.vfinish b{margin-left:auto}
+@media(max-width:1200px){.site-header{height:auto;padding-block:18px;flex-wrap:wrap;gap:16px}.site-header nav{order:3;display:flex;width:100%;flex-wrap:wrap;gap:8px 18px}.site-header nav a{padding:8px 0}}
+@media(max-width:600px){.site-header nav a[href^="#"]{display:none}.site-header nav{gap:2px 16px}.site-header{gap:6px}.vfinish{gap:10px}.hero h1{font-size:clamp(35px,10.6vw,48px)}}
+</style></head>
 <body>
 <main>
   <header class="site-header">
     <a href="./" aria-label="Hands on Lab — início"><span class="brand"><span class="brand-mark"><i></i><i></i><i></i></span><span>hands on <b>lab</b></span></span></a>
-    <nav aria-label="Navegação principal"><a href="#experiencia">A experiência</a><a href="#jornada">A jornada</a><a href="manual/">Manual</a><a href="montagem-digital/">Montagem digital</a><a href="https://luciano-cognisense.github.io/retro-go-flasher/">Gravador de jogos</a></nav>
-    <a class="header-cta" href="manual/">Começar a montar <span>→</span></a>
+    <nav aria-label="Navegação principal"><a href="#experiencia">A experiência</a><a href="#jornada">A jornada</a><a href="manual/v1c/" class="vnew">Manual V1C</a><a href="manual/">V1A</a><a href="manual/v1b/">V1B</a><a href="montagem-digital/">Montagem digital</a><a href="https://luciano-cognisense.github.io/retro-go-flasher/">Gravador de jogos</a></nav>
+    <a class="header-cta" href="manual/v1c/">Começar a montar <span>→</span></a>
   </header>
   <section class="hero">
     <div class="hero-copy">
       <p class="eyebrow"><span>●</span> CONSTRUA ALGO DE VERDADE</p>
       <h1>Você não apenas joga.<br><em>Você constrói.</em></h1>
       <p class="hero-lead">Um console portátil que nasce nas suas mãos. Monte seis sistemas, descubra como cada parte funciona e jogue no videogame que você mesmo criou.</p>
-      <div class="hero-actions"><a class="primary-button" href="manual/">Abrir manual de montagem <span>→</span></a><a class="text-button" href="#jornada"><span class="play">▶</span> Conheça a jornada</a></div>
+      <div class="hero-actions"><a class="primary-button" href="manual/v1c/">Abrir o manual V1C <span>→</span></a><a class="text-button" href="#jornada"><span class="play">▶</span> Conheça a jornada</a></div>
       <div class="hero-proof"><span>6</span><p><b>missões conectadas</b><br>do primeiro LED ao primeiro jogo</p></div>
     </div>
     <div class="console-scene">
@@ -36,7 +41,7 @@
     <p class="section-kicker">NÃO É SÓ UM KIT</p>
     <h2>Eletrônica com um motivo:<br><em>dar vida ao seu videogame.</em></h2>
     <div class="manifesto-grid">
-      <p class="manifesto-lead">Na V1A, pinos e conectores chegam soldados. Você identifica, encaixa e testa cada módulo — entendendo a função de cada parte.</p>
+      <p class="manifesto-lead">Siga as fotos da montagem, experimente os simuladores e confira cada módulo no console. Para usar a bancada USB, confirme a versão da placa e do firmware com o responsável.</p>
       <div class="principles">
         <article><span>01</span><div><h3>Aprenda quando importa</h3><p>Conceitos técnicos aparecem no momento exato em que ajudam você a montar, testar ou corrigir.</p></div></article>
         <article><span>02</span><div><h3>Progresso que você vê</h3><p>Cada bloco termina com um teste real: luz, comando, imagem, som ou memória.</p></div></article>
@@ -47,16 +52,21 @@
   <section class="journey" id="jornada">
     <div class="section-heading"><div><p class="section-kicker">SUA JORNADA</p><h2>Seis missões.<br><em>Um console completo.</em></h2></div><p>Você avança sistema por sistema. Em cada etapa, prepara, monta, valida e conquista uma nova função.</p></div>
     <div class="module-grid">
-      <a href="manual/#bloco-1" class="module-card" style="--module-color:#6C4DD9"><span class="module-number">01</span><span class="module-dot"></span><div class="module-icon">ϟ</div><h3>Energia</h3><p>Dê vida ao console</p><span class="module-link">Ver missão →</span></a>
-      <a href="manual/#bloco-2" class="module-card" style="--module-color:#2878D4"><span class="module-number">02</span><span class="module-dot"></span><div class="module-icon">▣</div><h3>Processador</h3><p>Instale o cérebro</p><span class="module-link">Ver missão →</span></a>
-      <a href="manual/#bloco-3" class="module-card" style="--module-color:#30A46C"><span class="module-number">03</span><span class="module-dot"></span><div class="module-icon">+</div><h3>Controles</h3><p>Dê comandos ao jogador</p><span class="module-link">Ver missão →</span></a>
-      <a href="manual/#bloco-4" class="module-card" style="--module-color:#F2B824"><span class="module-number">04</span><span class="module-dot"></span><div class="module-icon">▤</div><h3>Display</h3><p>Abra os olhos</p><span class="module-link">Ver missão →</span></a>
-      <a href="manual/#bloco-5" class="module-card" style="--module-color:#EF7B32"><span class="module-number">05</span><span class="module-dot"></span><div class="module-icon">◖))</div><h3>Som</h3><p>Encontre a voz</p><span class="module-link">Ver missão →</span></a>
-      <a href="manual/#bloco-6" class="module-card" style="--module-color:#D94F8A"><span class="module-number">06</span><span class="module-dot"></span><div class="module-icon">▰</div><h3>Armazenamento</h3><p>Guarde as memórias</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/energia/" class="module-card" style="--module-color:#6C4DD9"><span class="module-number">01</span><span class="module-dot"></span><div class="module-icon">ϟ</div><h3>Energia</h3><p>Dê vida ao console</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/processador/" class="module-card" style="--module-color:#2878D4"><span class="module-number">02</span><span class="module-dot"></span><div class="module-icon">▣</div><h3>Processador</h3><p>Instale o cérebro</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/controles/" class="module-card" style="--module-color:#30A46C"><span class="module-number">03</span><span class="module-dot"></span><div class="module-icon">+</div><h3>Controles</h3><p>Dê comandos ao jogador</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/display/" class="module-card" style="--module-color:#F2B824"><span class="module-number">04</span><span class="module-dot"></span><div class="module-icon">▤</div><h3>Display</h3><p>Abra os olhos</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/som/" class="module-card" style="--module-color:#EF7B32"><span class="module-number">05</span><span class="module-dot"></span><div class="module-icon">◖))</div><h3>Som</h3><p>Encontre a voz</p><span class="module-link">Ver missão →</span></a>
+      <a href="manual/v1c/armazenamento/" class="module-card" style="--module-color:#D94F8A"><span class="module-number">06</span><span class="module-dot"></span><div class="module-icon">▰</div><h3>Armazenamento</h3><p>Guarde as memórias</p><span class="module-link">Ver missão →</span></a>
     </div>
+    <a class="vfinish" href="manual/v1c/finalizacao/"><span>Após o bloco 6</span><strong>Monte a carcaça e teste o console</strong><b aria-hidden="true">→</b></a>
   </section>
-  <section class="final-cta"><div><p class="section-kicker">PRONTO PARA COMEÇAR?</p><h2>Da primeira faísca<br>ao primeiro jogo.</h2></div><div><p>O manual acompanha você em cada decisão, com verificações claras antes de energizar o circuito.</p><a class="light-button" href="manual/">Começar pelo manual <span>→</span></a></div></section>
-  <footer><a href="./"><span class="brand"><span class="brand-mark"><i></i><i></i><i></i></span><span>hands on <b>lab</b></span></span></a><p>Build / Learn / Play</p><p>Console portátil educacional · V1A</p></footer>
+  <section class="final-cta"><div><p class="section-kicker">PRONTO PARA COMEÇAR?</p><h2>Da primeira faísca<br>ao primeiro jogo.</h2></div><div><p>O manual acompanha você em cada decisão, com verificações claras antes de energizar o circuito.</p><a class="light-button" href="manual/v1c/">Começar pelo manual V1C <span>→</span></a></div></section>
+  <footer><a href="./"><span class="brand"><span class="brand-mark"><i></i><i></i><i></i></span><span>hands on <b>lab</b></span></span></a><p>Build / Learn / Play</p><p>Console portátil educacional · Manual V1C</p></footer>
 </main>
-</body>
+<script>
+if(location.protocol==='file:')document.querySelectorAll('a[href$="/"]').forEach(a=>{
+ if(!a.getAttribute('href').startsWith('https:'))a.href+='index.html';
+});
+</script></body>
 </html>

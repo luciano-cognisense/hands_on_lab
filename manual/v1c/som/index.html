@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3">
+<title>Hands on Lab • Som V1C</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#f8f7f3;color:#1b1930;font:16px/1.58 system-ui,sans-serif}
+nav{background:white;position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,32px);padding:13px 3%;border-bottom:1px solid #dce3eb;z-index:5;font-weight:700;font-size:14px}
+nav a{color:#a13c0a;text-decoration:none;padding:6px 0}nav a:first-child{font-size:19px;color:#1b1930;letter-spacing:-1px}nav b{color:#6544c8}
+main{width:min(92%,1040px);margin:auto}article,header{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4%;padding:42px 0;border-bottom:1px solid #ccd7e2}
+header{align-items:center}img,video{width:100%;height:auto;border-radius:14px;display:block}header img{max-width:385px;justify-self:center}
+h1,h2,h3,p,figure{margin:0 0 16px}h1,h2,h3{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(33px,5.1vw,57px)}h2{font-size:clamp(24px,3vw,32px)}
+small,.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.085em;font-size:12px;color:#1553aa}figcaption{font-size:14px;color:#474d65;white-space:pre-wrap;font-weight:560;margin-top:10px}
+article figure{position:sticky;top:92px}.check{padding:16px 19px;border-radius:13px;background:#ffe6d6}.check small{display:block;margin-bottom:5px}
+button,input{font:inherit;min-height:44px;border:1px solid #bdcee4;border-radius:10px;padding:8px 10px;cursor:pointer}button{background:white;color:#134b96;font-size:14px;font-weight:bold}button:hover{background:#dceaff}.primary{background:#175bbd;color:white}.primary:hover{background:#10458f}
+#sim{background:white;padding:clamp(16px,4vw,35px);border:1px solid #cee1f6;border-radius:18px;margin:24px 0 36px}
+.lamp{background:#121e34;color:white;border-radius:16px;padding:25px 18px;text-align:center;min-height:240px}
+#led{display:block;width:56px;height:56px;border-radius:50%;background:#334c69;margin:14px auto 27px;outline:6px solid #263f59}
+#track{height:24px;position:relative;background:#354762;margin:18px auto;border-radius:5px}
+#cursor{position:absolute;width:2px;height:34px;top:-5px;background:#ffdc71;left:0}
+#fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label{font-size:13px;font-weight:700;flex:1}input{display:block;width:100%;min-width:80px;background:white;color:#1b1930}input[type=color]{padding:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#measure{font-weight:700;color:#114e99;font-size:15px}
+details{margin:18px 0}summary{font-weight:bold;cursor:pointer;color:#175bbd}video{max-width:400px;margin:16px auto}footer{margin:28px 0 44px;font-size:14px}
+@media(max-width:740px){nav{font-size:12px}nav a:first-child{font-size:16px}article,header{display:flex;flex-direction:column;gap:12px;padding:26px 0}article figure{position:static}header img{width:min(74%,315px);align-self:center}article figure,article>div{width:100%}#sim figure{margin-bottom:4px}#fields{gap:6px}}
+@media(max-width:375px){nav{gap:8px}nav a:first-child{font-size:14px}label{font-size:12px}input{min-width:66px}}
+a,small,.eyebrow,nav a,button{color:#9a3909}nav a:first-child{font-size:14px}nav{gap:clamp(9px,3vw,25px)}
+#sim{margin:28px auto;max-width:620px;padding:clamp(12px,3vw,26px);border-color:#e8ccba}
+#sim h2{margin:0 0 12px}#sim select{width:100%;font:inherit;font-weight:650;color:#3e230e;background:#ffeadc;padding:11px 6px;border:0;border-radius:8px}
+#keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;user-select:none}
+#keys button{touch-action:none;user-select:none;-webkit-touch-callout:none;min-height:56px;min-width:0;background:#fff8f3;border:1px solid #e4bea8;color:#281f33;font-size:clamp(10px,3vw,15px);padding:4px 0;box-shadow:0 3px #e9d6c6}
+#keys button small{display:block;font-size:clamp(9px,2.35vw,12px);letter-spacing:0;text-transform:none;color:inherit}
+#keys.m2 button:before{content:"";display:block;margin:0 auto 5px;width:40%;height:42px;border-radius:4px;background:linear-gradient(to top,#aa3d07 var(--bar),#f3e0d4 var(--bar))}#keys.m2 button.lit:before{background:linear-gradient(to top,#41253c var(--bar),#ffdbc5 var(--bar))}
+#keys.m1{grid-template-columns:100%}#keys.m4{grid-template-columns:repeat(4,1fr)}
+#keys button.used{border-bottom:4px solid #ba4d16}#keys button.down{transform:translateY(2px);box-shadow:none}#keys button.lit{background:var(--key,#ffad72);outline:2px solid #2d1830}
+#keys.m4 button{border-bottom:6px solid var(--key);font-size:18px}
+#display{padding:12px 16px 8px;margin:12px 0;background:#21192b;color:white;border-radius:12px}
+#reading{font-size:24px;font-weight:750;color:#ffaf74}#tag{float:right;padding-top:7px}#wave{width:100%;display:block}#status{font-size:14px;color:#ffdcc6;text-align:center;padding:5px 0;min-height:32px}
+#gain{display:flex;align-items:center;gap:14px;font-size:14px;margin:9px 0}#volume{flex:1;min-width:0;height:36px;min-height:0;accent-color:#ad420b;padding:0}
+#hint,#sim p{font-size:14px;margin:10px 0}#again,#swap{border:1px solid #a13c0a;margin:2px 0 5px}#again{background:#9a3909;color:white}#p18 input{margin-bottom:14px;cursor:text;width:100%}
+video{max-width:570px}#video{margin:30px auto;max-width:570px}
+@media(max-width:380px){nav a,nav a:first-child{font-size:12px}#keys{gap:3px}#sim{padding:9px}#keys button{font-size:10px}}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head><body id="top"><nav><a href="../index.html">Índice</a><a href="#p1">Montar</a><a href="#sim">Simular</a><a href="#video">Vídeo</a><a href="#p18">Rever</a></nav>
+<main><header><div><p class="eyebrow">V1C • Bloco 05</p><h1>Som</h1><h2>Como um botão vira uma nota musical?</h2><p>Monte o áudio do console ou abra o <a href="#sim">simulador</a> para ouvir as notas. Antes de montar, desligue a placa, desconecte os cabos e peça ao responsável que retire a bateria.</p><p class="check">Capa ilustrativa tratada com IA. Use as fotos de bancada para orientar a montagem.</p></div><img src="fotos/capa.jpg" alt="Dois alto-falantes, amplificador e conversor"></header><article id="p1"><figure><img loading="lazy" src="fotos/etapa-1.jpg" width="1194" height="744" alt="Prepare a bancada"><figcaption>1  Chave em OFF       2  Suporte vazio • referências do Bloco 1</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 01 de 18</p><h2>Prepare a bancada</h2>
+ <p>Desligue a chave, retire os cabos USB e peça ao responsável que remova a bateria. Mantenha o display no lugar. Separe uma chave de fenda que encaixe nos parafusos dos bornes verdes.</p><small>Entenda</small><p>Você vai trabalhar nos dois lados da placa. Apoie as bordas em suportes firmes e deixe espaço livre sob a tela, os botões e os módulos.</p>
+ <div class="check"><small>Antes de começar</small>Confira o suporte vazio antes de cada encaixe. Algumas fotos mostram a bateria apenas como referência de posição.</div></div></article><article id="p2"><figure><img loading="lazy" src="fotos/etapa-2.jpg" width="1194" height="744" alt="Separe as peças de áudio"><figcaption>1  Alto-falantes       2  Conversor PCM5102A       3  Amplificador PAM8403</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 02 de 18</p><h2>Separe as peças de áudio</h2>
+ <p>Encontre os dois alto-falantes ovais, cada um com um fio preto e um vermelho. Identifique o módulo roxo pelo conector preto na ponta. No módulo verde, procure a inscrição OUT.</p><small>Entenda</small><p>Um módulo transforma dados em sinal elétrico analógico. O outro fornece potência para fazer os alto-falantes vibrarem. Qual deles você acha que fica mais perto dos alto-falantes no caminho do sinal?</p>
+ <div class="check"><small>Confira</small>Procure também a pequena roda de volume no verso da placa. No kit fotografado, ela já está montada.</div></div></article><article id="p3"><figure><img loading="lazy" src="fotos/etapa-3.jpg" width="1194" height="744" alt="Prenda o primeiro par de fios"><figcaption>1  Borne do SPEAKER 1       2  Borne do SPEAKER 2, ainda livre</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 03 de 18</p><h2>Prenda o primeiro par de fios</h2>
+ <p>Com a tela para cima e os botões brancos perto de você, localize SPEAKER 1 à esquerda. Afrouxe um pouco os dois parafusos do borne. Insira um fio em cada abertura e aperte sem forçar.</p><small>Entenda</small><p>O parafuso prende o metal da ponta do fio. Se prender só a capa isolante, o alto-falante pode ficar mudo. Na foto do primeiro borne, o preto entra à esquerda e o vermelho à direita.</p>
+ <div class="check"><small>Confira</small>Confira a polaridade indicada para o seu kit. Se a marcação não estiver clara, confirme com o responsável antes de ligar.</div></div></article><article id="p4"><figure><img loading="lazy" src="fotos/etapa-4.jpg" width="1194" height="744" alt="Confira os dois alto-falantes"><figcaption>1  Primeiro par       2  Segundo par • observe os fios junto ao borne</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 04 de 18</p><h2>Confira os dois alto-falantes</h2>
+ <p>Prenda o segundo par no borne de SPEAKER 2. Siga a indicação de polaridade desse borne. Acompanhe cada fio até a entrada, pois os fios do segundo alto-falante se cruzam na foto.</p><small>Entenda</small><p>Cada alto-falante usa seu próprio par de saídas. Mantenha os quatro fios separados. Um fio solto pode encostar no terminal vizinho e interromper o funcionamento.</p>
+ <div class="check"><small>Confira</small>Verifique se cada ponta ficou firme e sem filamentos para fora. Deixe os dois alto-falantes apoiados, sem esticar os fios.</div></div></article><article id="p5"><figure><img loading="lazy" src="fotos/etapa-5.jpg" width="1194" height="744" alt="Encaixe o conversor"><figcaption>1  PCM5102A       2  Encaixe na placa       3  Posição final</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 05 de 18</p><h2>Encaixe o conversor</h2>
+ <p>Vire a placa apoiando as bordas. Localize a inscrição PCM5102A. Na posição da foto, o conector preto de áudio fica voltado para a borda superior e a fileira de seis pinos fica junto ao suporte da bateria.</p><small>Entenda</small><p>Alinhe todos os pinos antes de pressionar as bordas do módulo. O ESP32-S3 envia os dados de som ao conversor pela interface digital I²S.</p>
+ <div class="check"><small>Confira</small>Compare as duas extremidades com a foto da direita. Se houver resistência ou algum pino fora do encaixe, pare e realinhe.</div></div></article><article id="p6"><figure><img loading="lazy" src="fotos/etapa-6.jpg" width="1194" height="744" alt="Oriente o amplificador"><figcaption>1  Marcação OUT       2  Módulo verde instalado junto à roda</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 06 de 18</p><h2>Oriente o amplificador</h2>
+ <p>Encontre PAM8403 na placa. Posicione a borda OUT do módulo verde perto da roda de volume. Confira as duas fileiras de pinos de uma só vez. Pressione por igual nas laterais.</p><small>Entenda</small><p>A inscrição OUT identifica as saídas para os alto-falantes. A inscrição 5V na borda oposta ajuda a reconhecer a posição da peça. A alimentação do kit já está definida na placa.</p>
+ <div class="check"><small>Confira</small>Não ligue uma fonte externa a esse módulo. Verifique se a peça ficou paralela à placa, sem pinos dobrados ou deslocados.</div></div></article><article id="p7"><figure><img loading="lazy" src="fotos/etapa-7.jpg" width="1194" height="744" alt="Localize a roda de volume"><figcaption>1  Controle de volume entre o suporte e a borda da placa</figcaption></figure>
+ <div><p class="eyebrow">5.0   Montagem • Passo 07 de 18</p><h2>Localize a roda de volume</h2>
+ <p>Peça ao responsável que indique a posição de volume mínimo. Ajuste a roda para começar com o som baixo. Confira se ela se move livremente e se os fios estão longe dela.</p><small>Entenda</small><p>A roda é um potenciômetro. Ela ajusta o nível do sinal que chega ao amplificador. O programa continua gerando a mesma nota quando você gira a roda.</p>
+ <div class="check"><small>Pausa para inspeção</small>Antes de devolver a bateria ao suporte, peça que o responsável confira os bornes, os dois módulos e os apoios da placa.</div></div></article><article id="p8"><figure><img loading="lazy" src="fotos/etapa-8.jpg" width="1194" height="744" alt="Siga o caminho do som"><figcaption>O caminho do sinal vai do programa até o ar em movimento.</figcaption></figure>
+ <div><p class="eyebrow">5.0   Como funciona • Passo 08 de 18</p><h2>Siga o caminho do som</h2>
+ <p>Imagine que você apertou B e o programa escolheu a nota lá. Percorra o caminho acima com o dedo. Onde a nota ainda é uma sequência de números? Em que ponto você consegue ouvi-la?</p><small>Entenda</small><p>O PCM5102A é um conversor digital-analógico, também chamado de DAC. O PAM8403 fornece a potência necessária para mover a membrana do alto-falante. A membrana faz o ar vibrar.</p>
+ <div class="check"><small>Faça uma previsão</small>Se o display mostra a frequência correta, isso garante que os fios dos alto-falantes estão presos? Explique antes de testar.</div></div></article>
+<div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Bancada do console</strong><p>Comece com o volume baixo. Compare o som da prévia com o dos alto-falantes.</p><div><a class="lab-link" href="../bancada.html?de=5-bancada#bloco-5-atividade-1">5.1 · Teste de som</a><a class="lab-link" href="../bancada.html?de=5-bancada#bloco-5-atividade-2">5.2 · Frequências</a><a class="lab-link" href="../bancada.html?de=5-bancada#bloco-5-atividade-3">5.3 · Piano</a><a class="lab-link" href="../bancada.html?de=5-bancada#bloco-5-atividade-4">5.4 · Genius</a></div></div><section id="sim"><h2>Laboratório de som</h2><select id="mode" aria-label="Atividade">
+<option value="1">5.1 • Teste de som</option><option value="2">5.2 • Um som por botão</option><option value="3">5.3 • Piano</option><option value="4">5.4 • Memória sonora</option></select>
+<div id="display"><span id="reading"></span><span id="tag"></span><canvas id="wave" width="600" height="120" aria-label="Onda em dez milissegundos"></canvas><div id="status" role="status"></div></div>
+<div id="keys"></div><label id="gain">Volume <input type="range" min="0" max="100" value="24" id="volume"></label>
+<p id="hint"></p><button id="again">Reiniciar</button> <button hidden id="swap"></button>
+<p id="error"></p><p>Use o toque ou o teclado. As setas e as letras A, B, X e Y correspondem aos botões. S aciona SELECT e T aciona START. A onda mostra 10 ms com o volume da prévia. Trocar de atividade restaura o mapa padrão.</p><p>Simulação local sem USB. O áudio sai pelo seu dispositivo.</p></section><article id="p9"><figure><img loading="lazy" src="fotos/etapa-9.jpg" width="1194" height="744" alt="Escolha como experimentar"><figcaption>Atalhos para atividades abertas pelo menu didático do console.</figcaption></figure>
+ <div><p class="eyebrow">5.1   Teste de som • Passo 09 de 18</p><h2>Escolha como experimentar</h2>
+ <p>No site offline, escolha 5.1 e toque em Ouvir teste. Para usar a placa, aguarde a liberação do responsável e use um console preparado com o menu didático. Comece com o volume baixo.</p><small>Entenda</small><p>Na placa, escolha Som e abra 5.1. Os tons começam automaticamente. Se a atividade foi aberta pelo menu, segure SELECT e START juntos por cerca de 1,5 segundo para voltar à lista.</p>
+ <div class="check"><small>Confira</small>O simulador usa o áudio do computador ou celular. Se o menu não aparecer na placa, faça as experiências no simulador e registre onde testou.</div><p><a data-go="1" href="#sim">Simular 5.1</a></p><a class="lab-link" href="../bancada.html?de=5-p9#bloco-5-atividade-1">Bancada USB · 5.1 →</a></div></article><article id="p10"><figure><img loading="lazy" src="fotos/etapa-10.jpg" width="1194" height="744" alt="Qual tom é mais agudo?"><figcaption>Cada tom dura 0,6 segundo. Há uma pausa de 0,2 segundo entre eles.</figcaption></figure>
+ <div><p class="eyebrow">5.1   Teste de som • Passo 10 de 18</p><h2>Qual tom é mais agudo?</h2>
+ <p>Escute os dois tons sem mexer na roda. Quando aparecer FIM, aperte A para repetir. Desta vez, compare os números e veja quantas vezes a onda se repete no mesmo espaço.</p><small>Entenda</small><p>Hertz (Hz) indica quantos ciclos ocorrem em um segundo. A onda de 660 Hz completa uma vez e meia o número de ciclos da onda de 440 Hz no mesmo intervalo. Você ouve o segundo tom mais agudo.</p>
+ <div class="check"><small>Confira na bancada</small>Na placa, confira se os dois alto-falantes soam. Ambos recebem a mesma sequência. Os tons não alternam entre esquerda e direita.</div><p><a data-go="1" href="#sim">Simular 5.1</a></p><a class="lab-link" href="../bancada.html?de=5-p10#bloco-5-atividade-1">Bancada USB · 5.1 →</a></div></article><article id="p11"><figure><img loading="lazy" src="fotos/etapa-11.jpg" width="1194" height="744" alt="Mude só o volume"><figcaption>Exemplo com a mesma frequência em dois níveis de sinal.</figcaption></figure>
+ <div><p class="eyebrow">5.1   Teste de som • Passo 11 de 18</p><h2>Mude só o volume</h2>
+ <p>Repita o teste com o volume baixo. Depois faça um pequeno ajuste na roda ou no controle do simulador. Compare o primeiro tom de uma execução com o primeiro da outra.</p><small>Entenda</small><p>A intensidade muda e a frequência continua em 440 Hz. O desenho na tela do console representa o sinal gerado pelo programa. Ele não mede o volume que chega aos seus ouvidos.</p>
+ <div class="check"><small>Confirmação manual</small>Após ouvir os dois tons na placa, volte à lista. Se 5.1 estiver sem marca, pressione X uma vez para registrar a conferência. X também pode retirar a marca.</div><p><a data-go="1" href="#sim">Simular 5.1</a></p><a class="lab-link" href="../bancada.html?de=5-p11#bloco-5-atividade-1">Bancada USB · 5.1 →</a></div></article><article id="p12"><figure><img loading="lazy" src="fotos/etapa-12.jpg" width="1194" height="744" alt="Toque cinco botões diferentes"><figcaption>Com o mapa padrão, A toca sol a 392 Hz.</figcaption></figure>
+ <div><p class="eyebrow">5.2   Um som por botão • Passo 12 de 18</p><h2>Toque cinco botões diferentes</h2>
+ <p>Segure A por dois segundos. O som dura todo esse tempo? Solte e pressione de novo. Depois toque esquerda, cima, START e X. Compare a altura das barras com o que você ouve.</p><small>Entenda</small><p>Cada novo toque dispara uma nota de cerca de 0,3 segundo. A barra mais alta indica a maior frequência do mapa. A roda de volume não altera essa ordem.</p>
+ <div class="check"><small>Meta de 5.2</small>Use cinco botões diferentes para cumprir a meta. Repetir apenas A cinco vezes conta como um botão.</div><p><a data-go="2" href="#sim">Simular 5.2</a></p><a class="lab-link" href="../bancada.html?de=5-p12#bloco-5-atividade-2">Bancada USB · 5.2 →</a></div></article><article id="p13"><figure><img loading="lazy" src="fotos/etapa-13.jpg" width="1194" height="744" alt="Troque duas frequências"><figcaption>No mapa padrão, X toca 659 Hz. Esquerda toca 262 Hz.</figcaption></figure>
+ <div><p class="eyebrow">5.2   Um som por botão • Passo 13 de 18</p><h2>Troque duas frequências</h2>
+ <p>No simulador, ouça esquerda e X. Toque em Trocar esquerda e X. Antes de pressionar os dois novamente, preveja qual botão terá o som mais grave. Confira e restaure o mapa padrão.</p><small>Entenda</small><p>O botão informa qual entrada foi acionada. O programa consulta uma tabela para encontrar a frequência. Por isso, você pode mudar o som sem mover uma peça.</p>
+ <div class="check"><small>Compare</small>O mapa desta prévia muda só no navegador. Na placa, compare os valores que aparecem na tela com os do exemplo. Um mapa já salvo pode ser diferente.</div><p><a data-go="2" href="#sim">Simular 5.2</a></p><a class="lab-link" href="../bancada.html?de=5-p13#bloco-5-atividade-2">Bancada USB · 5.2 →</a></div></article><article id="p14"><figure><img loading="lazy" src="fotos/etapa-14.jpg" width="1194" height="744" alt="Toque de dó a dó"><figcaption>SE representa SELECT e ST representa START. Use o mapa padrão.</figcaption></figure>
+ <div><p class="eyebrow">5.3   Piano • Passo 14 de 18</p><h2>Toque de dó a dó</h2>
+ <p>Segure A e compare com 5.2. Depois toque esquerda, baixo, cima, direita, A, B, SELECT e START, soltando cada botão antes do próximo. Cante dó, ré, mi, fá, sol, lá, si, dó.</p><small>Entenda</small><p>O piano mantém a nota enquanto o botão está pressionado. O último dó da sequência tem frequência de 523 Hz, quase o dobro dos 262 Hz do primeiro. A distância entre eles é uma oitava.</p>
+ <div class="check"><small>Meta de 5.3</small>A meta conta oito botões diferentes. Para testar as dez entradas, termine com Y e X.</div><p><a data-go="3" href="#sim">Simular 5.3</a></p><a class="lab-link" href="../bancada.html?de=5-p14#bloco-5-atividade-3">Bancada USB · 5.3 →</a></div></article><article id="p15"><figure><img loading="lazy" src="fotos/etapa-15.jpg" width="1194" height="744" alt="Qual nota volta a soar?"><figcaption>A e B estão pressionados. B foi o último e toca lá, a 440 Hz.</figcaption></figure>
+ <div><p class="eyebrow">5.3   Piano • Passo 15 de 18</p><h2>Qual nota volta a soar?</h2>
+ <p>Segure A para tocar sol. Sem soltar A, pressione B. Agora solte apenas B e escute. Por fim, solte A. Tente prever a sequência se começar por B.</p><small>Entenda</small><p>O piano toca uma nota de cada vez. O último botão pressionado tem prioridade. Quando você o solta, o programa volta ao botão anterior se ele continua pressionado.</p>
+ <div class="check"><small>Experimente</small>Crie um pequeno motivo com A, B e X. Repita as mesmas notas, mas dobre o tempo da última. O que mudou na música?</div><p><a data-go="3" href="#sim">Simular 5.3</a></p><a class="lab-link" href="../bancada.html?de=5-p15#bloco-5-atividade-3">Bancada USB · 5.3 →</a></div></article><article id="p16"><figure><img loading="lazy" src="fotos/etapa-16.jpg" width="1194" height="744" alt="Escute e repita a sequência"><figcaption>Na atividade Genius, observe a letra, a cor e o som de cada passo.</figcaption></figure>
+ <div><p class="eyebrow">5.4   Memória sonora • Passo 16 de 18</p><h2>Escute e repita a sequência</h2>
+ <p>Espere aparecer SUA VEZ. Repita a sequência inteira usando A, B, X e Y. Solte o botão entre dois toques, mesmo quando a letra se repetir. A cada acerto, memorize o novo final.</p><small>Entenda</small><p>O programa compara cada entrada com a posição esperada. Se você errar, a próxima tentativa começa com um passo. As letras e as posições também ajudam a lembrar a ordem.</p>
+ <div class="check"><small>Meta de 5.4</small>Acerte três rodadas seguidas para chegar à quarta. Não é preciso completar todas as 16 rodadas para cumprir a meta.</div><p><a data-go="4" href="#sim">Simular 5.4</a></p><a class="lab-link" href="../bancada.html?de=5-p16#bloco-5-atividade-4">Bancada USB · 5.4 →</a></div></article><article id="p17"><figure><img loading="lazy" src="fotos/etapa-17.jpg" width="1194" height="744" alt="Se o resultado for diferente"><figcaption>Primeiro identifique o sintoma. Desligue antes de mexer nos encaixes.</figcaption></figure>
+ <div><p class="eyebrow">Diagnóstico • Passo 17 de 18</p><h2>Se o resultado for diferente</h2>
+ <p>Se houver som distorcido, reduza o volume. Se a falha continuar, desligue o console, desconecte o USB e peça ao responsável que retire a bateria antes de conferir qualquer ligação.</p><small>Entenda</small><p>Se apenas um lado toca, os dois tons já estão sendo gerados. Comece pelo borne do lado silencioso. Se nenhum lado toca, verifique primeiro o que os dois têm em comum.</p>
+ <div class="check"><small>Repita o teste</small>Repita 5.1 depois da revisão. Se o problema persistir, registre onde testou, o que apareceu na tela e o que ouviu. Peça ajuda antes de continuar.</div></div></article><article id="p18"><figure><label>Onde testei e qual tom soou mais agudo em 5.1<input maxlength="58"></label><label>O que mudou quando ajustei o volume<input maxlength="58"></label><label>Ao segurar A em 5.2 e em 5.3<input maxlength="58"></label><label>Como lembrei a sequência de 5.4<input maxlength="58"></label><figcaption>As anotações ficam só nesta página até fechar ou recarregar. Use o PDF para guardar.</figcaption></figure>
+ <div><p class="eyebrow">Revisão • Passo 18 de 18</p><h2>Registre o que você ouviu</h2>
+ <p>Escreva se usou a placa, o simulador ou o vídeo. Registre o que você ouviu e compare com os números da tela. Se testou apenas no navegador, deixe a verificação dos alto-falantes para a bancada.</p><small>Entenda</small><p>Você já pode explicar três mudanças diferentes no som. A frequência muda a altura da nota, a roda controla o volume e o programa decide quanto tempo cada nota dura.</p>
+ <div class="check"><small>Próximo bloco • Armazenamento</small>Coloque a chave em OFF, retire os cabos e peça ao responsável que remova a bateria. No próximo bloco, você vai explorar onde o console guarda arquivos.</div></div></article>
+<section id="video"><h2>Ouça as quatro atividades</h2><video src="som.mp4" controls playsinline preload="metadata"></video></section>
+<div class="journey-links"><a href="../display/index.html">← Display</a><a href="../armazenamento/index.html">Próximo · Armazenamento →</a></div><footer><a href="../index.html">Voltar ao índice</a> · <a href="#top">Início do bloco</a></footer></main><script>const $=s=>document.getElementById(s),labels=['←','↓','↑','→','A','B','SELECT','START','Y','X'],freq=[262,294,330,349,392,440,494,523,587,659],names=['Dó','Ré','Mi','Fá','Sol','Lá','Si','Dó','Ré','Mi'],letters=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','a','b','s','t','y','x'],keys=[4,5,9,8],colors=['#ff8d9c','#79e4ac','#87caff','#ffd47e'];
+let ctx,osc,gain,mode=1,held=new Map(),seen=new Set(),note=0,clock=0,stage='',timers=[],staccato,lit=-1,map=freq.slice(),round=1,seq=[],pos=0,achieved=false;
+const pad=$('keys'),canvas=$('wave'),c=canvas.getContext('2d'),statusText=s=>$('status').textContent=s;
+function unlock(){
+ if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();gain=ctx.createGain();osc.type='square';gain.gain.value=0;osc.connect(gain).connect(ctx.destination);osc.start()}catch(e){$('error').textContent='Áudio indisponível neste navegador. Acompanhe a onda e os valores.';return}}
+ if(ctx.state==='suspended')ctx.resume();
+}
+function updateGain(){if(gain)gain.gain.setTargetAtTime(note?+$('volume').value*.001:0,ctx.currentTime,.004)}
+function visual(){
+ const w=600, h=120;c.fillStyle='#21192b';c.fillRect(0,0,w,h);
+ c.lineWidth=1;c.strokeStyle='#46384e';c.beginPath();for(let x=0;x<w;x+=60){c.moveTo(x,0);c.lineTo(x,h)}c.moveTo(0,60);c.lineTo(600,60);c.stroke();
+ c.strokeStyle='#ffaf74';c.lineWidth=4;c.beginPath();
+ for(let i=0;i<600;i++){let val=note?Math.sign(Math.sin(2*Math.PI*note*i/60000))*Number($('volume').value)*.42:0;c.lineTo(i,60-val)}c.stroke();
+ $('reading').textContent=note?note+' Hz':'— Hz';
+ $('tag').textContent=note?(lit>=0?labels[lit]+'  ·  '+names[freq.indexOf(note)]:note===440?'Primeiro tom':'Segundo tom'):'Pausa';
+ for(let btn of pad.children){let i=+btn.dataset.key;btn.classList.toggle('lit',note>0&&i===lit);btn.classList.toggle('down',[...held.values()].includes(i));btn.classList.toggle('used',seen.has(i));}
+}
+function tone(hz=0,k=-1){note=hz;lit=k;if(hz&&osc)osc.frequency.setValueAtTime(hz,ctx.currentTime);updateGain();visual()}
+function later(ms,fn){let id=setTimeout(()=>{timers=timers.filter(x=>x!==id);fn()},ms);timers.push(id);return id}
+function cancel(){timers.forEach(clearTimeout);timers=[];clearTimeout(staccato);held.clear();tone()}
+function count(){let target=mode===2?5:8;statusText(seen.size+' de '+target+' botões diferentes'+(seen.size>=target?'  ·  Meta atingida!':''))}
+function showKeys(){
+ pad.replaceChildren();pad.className='m'+mode;
+ for(const i of (mode===1?[4]:mode===4?keys:freq.map((_,i)=>i))){
+  let b=document.createElement('button');b.dataset.key=i;
+  b.innerHTML=mode===1?'A  ·  Ouvir teste':labels[i]+'<small>'+(mode===2?map[i]+' Hz':names[freq.indexOf(map[i])])+'</small>';
+  if(mode===2)b.style.setProperty('--bar',Math.round(100*map[i]/Math.max(...map))+'%');
+  if(mode===4)b.style.setProperty('--key',colors[keys.indexOf(i)]);
+  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);down(i,'p'+e.pointerId)};
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>up('p'+e.pointerId);
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=e=>{if(e.detail===0){down(i,'assist');later(250,()=>up('assist'))}};
+  pad.append(b)
+ }
+ visual()
+}
+function playTest(){
+ if(stage==='playing')return;
+ stage='playing';statusText('Escute os dois tons…');
+ later(500,()=>tone(440));later(1100,()=>tone());later(1300,()=>tone(660));later(1900,()=>{tone();stage='done';statusText('Fim  ·  Aperte A para repetir.')})
+}
+function say(s){statusText('Rodada '+round+'  ·  '+s+(achieved?'  ·  Meta atingida!':''))}
+function showRound(){
+ stage='listen';pos=0;say('Prepare-se');
+ for(let j=0;j<round;j++){
+  later(900+j*500,()=>{let k=seq[j];tone(map[k],k);say('Ouça e olhe')});
+  later(1250+j*500,()=>tone())
+ }
+ later(900+round*500,()=>{stage='input';say('Sua vez!')})
+}
+function answer(i){
+ if(stage!=='input')return;
+ clearTimeout(staccato);tone(map[i],i);staccato=setTimeout(()=>tone(),250);
+ let ok=seq[pos]===i;
+ if(ok)pos++;
+ if(ok&&pos<round){say(pos+' de '+round);return}
+ stage='wait';later(350,()=>say(ok?(round===16?'Sequência completa!':'Certo!'):'Tente outra vez'));
+ later(ok?1250:1650,()=>{round=ok&&round<16?round+1:1;if(round===4)achieved=true;showRound()})
+}
+function piano(){let k=Array.from(held.values()).at(-1);if(k===undefined)tone();else tone(map[k],k)}
+function down(i,id){
+ if(held.has(id)||i<0||mode===1&&i!==4||mode===4&&!keys.includes(i))return;
+ unlock();if([...held.values()].includes(i))return;held.set(id,i);
+ if(mode===1)playTest();
+ if(mode===2||mode===3){
+  seen.add(i);count();
+  if(mode===2){clearTimeout(staccato);tone(map[i],i);staccato=setTimeout(()=>tone(),300)}else piano()
+ }
+ if(mode===4)answer(i);
+ visual()
+}
+function up(id){if(!held.delete(id))return;if(mode===3)piano();else visual()}
+function reset(){
+ cancel();mode=Number($('mode').value);seen.clear();stage='ready';round=1;pos=0;achieved=false;map=freq.slice();
+ $('swap').hidden=mode!==2;$('swap').textContent='Trocar esquerda e X';$('again').textContent=mode===4?'Iniciar sequência':'Reiniciar';
+ $('hint').textContent=['','Comece com o volume baixo. Use A para tocar os dois tons.','Pressione cinco botões. Cada toque dura até 0,3 segundo.','Segure A, pressione B e solte apenas B. Toque oito botões diferentes.','Observe os sinais. Repita a ordem quando aparecer “Sua vez!”. Acerte três rodadas.'][mode];
+ showKeys();if(mode===1)statusText('Tudo pronto para ouvir');else if(mode===4)statusText('Toque em Iniciar sequência');else count();
+}
+$('mode').onchange=()=>{reset();$('mode').blur()};
+$('again').onclick=()=>{reset();if(mode===4){unlock();seq=Array.from({length:16},()=>keys[Math.floor(Math.random()*4)]);$('again').textContent='Nova sequência';showRound()}};
+$('swap').onclick=()=>{cancel();[map[0],map[9]]=[map[9],map[0]];showKeys();$('swap').textContent=map[0]===262?'Trocar esquerda e X':'Restaurar mapa padrão'};
+$('volume').oninput=()=>{updateGain();visual()};
+function key(e){return letters.indexOf(e.key.length===1?e.key.toLowerCase():e.key)}
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.key.startsWith('Arrow')&&(e.target.tagName==='SELECT'||e.target.type==='range'))return;
+ let i=key(e),r=$('sim').getBoundingClientRect();if(i<0||r.bottom<100||r.top>innerHeight-100)return;
+ e.preventDefault();if(!e.repeat)down(i,'k'+i)});
+window.addEventListener('keyup',e=>up('k'+key(e)));
+function hush(){if(stage==='playing'||mode===4&&stage!=='ready')reset();else cancel()}
+window.addEventListener('blur',hush);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+document.querySelector('video').onplay=hush;
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{$('mode').value=a.dataset.go;reset()});
+reset()
+</script></body></html>

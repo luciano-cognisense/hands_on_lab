@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3">
+<title>Hands on Lab • Controles V1C</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#f8f7f3;color:#1b1930;font:16px/1.58 system-ui,sans-serif}
+nav{background:white;position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,32px);padding:13px 3%;border-bottom:1px solid #dce3eb;z-index:5;font-weight:700;font-size:14px}
+nav a{color:#185bbe;text-decoration:none;padding:6px 0}nav a:first-child{font-size:19px;color:#1b1930;letter-spacing:-1px}nav b{color:#6544c8}
+main{width:min(92%,1040px);margin:auto}article,header{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4%;padding:42px 0;border-bottom:1px solid #ccd7e2}
+header{align-items:center}img,video{width:100%;height:auto;border-radius:14px;display:block}header img{max-width:385px;justify-self:center}
+h1,h2,h3,p,figure{margin:0 0 16px}h1,h2,h3{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(33px,5.1vw,57px)}h2{font-size:clamp(24px,3vw,32px)}
+small,.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.085em;font-size:12px;color:#1553aa}figcaption{font-size:14px;color:#474d65;white-space:pre-wrap;font-weight:560;margin-top:10px}
+article figure{position:sticky;top:92px}.check{padding:16px 19px;border-radius:13px;background:#dff4ea}.check small{display:block;margin-bottom:5px}
+button,input{font:inherit;min-height:44px;border:1px solid #bdcee4;border-radius:10px;padding:8px 10px;cursor:pointer}button{background:white;color:#134b96;font-size:14px;font-weight:bold}button:hover{background:#dceaff}.primary{background:#175bbd;color:white}.primary:hover{background:#10458f}
+#sim{background:white;padding:clamp(16px,4vw,35px);border:1px solid #cee1f6;border-radius:18px;margin:24px 0 36px}
+.lamp{background:#121e34;color:white;border-radius:16px;padding:25px 18px;text-align:center;min-height:240px}
+#led{display:block;width:56px;height:56px;border-radius:50%;background:#334c69;margin:14px auto 27px;outline:6px solid #263f59}
+#track{height:24px;position:relative;background:#354762;margin:18px auto;border-radius:5px}
+#cursor{position:absolute;width:2px;height:34px;top:-5px;background:#ffdc71;left:0}
+#fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label{font-size:13px;font-weight:700;flex:1}input{display:block;width:100%;min-width:80px;background:white;color:#1b1930}input[type=color]{padding:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#measure{font-weight:700;color:#114e99;font-size:15px}
+details{margin:18px 0}summary{font-weight:bold;cursor:pointer;color:#175bbd}video{max-width:400px;margin:16px auto}footer{margin:28px 0 44px;font-size:14px}
+@media(max-width:740px){nav{font-size:12px}nav a:first-child{font-size:16px}article,header{display:flex;flex-direction:column;gap:12px;padding:26px 0}article figure{position:static}header img{width:min(74%,315px);align-self:center}article figure,article>div{width:100%}#sim figure{margin-bottom:4px}#fields{gap:6px}}
+@media(max-width:375px){nav{gap:8px}nav a:first-child{font-size:14px}label{font-size:12px}input{min-width:66px}}
+select{width:100%;padding:12px;font:inherit;border-radius:8px;background:white;color:#173126}
+#sim{display:block;max-width:750px;margin:22px auto}#sim .lamp{min-height:160px;padding:15px 6px;margin:12px 0}#led{margin:8px auto 14px}#value{min-height:26px}
+#keys,#combos,#fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:14px}
+#keys{grid-template-columns:repeat(5,minmax(0,1fr))}#keys button,#combos button{font-size:clamp(10px,2.65vw,15px);touch-action:none;user-select:none;padding:3px 1px;min-height:49px}
+[hidden]{display:none!important}button.down{background:#146c54;color:white}#fields label{min-width:0;font-size:11px}#fields input{min-width:0}a,button,summary,small,.eyebrow,nav a{color:#067050}nav a:first-child{font-size:14px}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head><body id="top">
+<nav><a href="../index.html">Índice</a><a href="#p1">Montar</a><a href="#sim">Simular</a><a href="#p16">3.4 na tela</a></nav>
+<main><header><div><p class="eyebrow">V1C • Bloco 03</p><h1>Controles</h1><h2>Como o console sabe qual botão você apertou?</h2><p>Monte os dez botões e teste as cores sem conectar o kit. A atividade 3.4 fica para depois do Bloco 4.</p><p class="check">A capa foi retocada com IA. Para encontrar os encaixes, use as fotos dos passos abaixo.</p></div><img src="fotos/capa.jpg" alt="Console com os dez botões e o espaço da tela livre"></header>
+<article id="p1"><figure><img loading="lazy" src="fotos/etapa-1.jpg" width="1194" height="744" alt="Prepare a placa sem energia"><figcaption>1  Chave em OFF      2  Suporte sem bateria</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 01 de 16</p><h2>Prepare a placa sem energia</h2>
+ <p>Desligue o console, retire os cabos USB e peça ao responsável que remova a bateria. Mantenha o ESP32-S3 encaixado. Deixe a tela separada até o Bloco 4.</p><small>Entenda</small><p>No bloco anterior, o LED piscava sozinho. Agora você vai usar os botões para decidir quando ele acende. As fotos da série V1C mostram uma placa com a inscrição v1B.</p>
+ <div class="check"><small>Confira</small>As fotos mostram detalhes do Bloco 1. Apoie a placa pelas bordas, sem pôr peso sobre os módulos do verso.</div></div></article>
+<article id="p2"><figure><img loading="lazy" src="fotos/etapa-2.jpg" width="1194" height="744" alt="Separe as dez capas"><figcaption>1  Direções      2  Ações      3  SELECT e START      4  Botões já instalados</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 02 de 16</p><h2>Separe as dez capas</h2>
+ <p>Conte quatro capas pretas, quatro coloridas e duas brancas. Vire a placa com a inscrição DISPLAY para cima. Localize os dez botões com o centro laranja.</p><small>Entenda</small><p>A capa é a parte em que seu dedo encosta. Por baixo dela, um pequeno interruptor já soldado à placa abre e fecha um contato elétrico.</p>
+ <div class="check"><small>Confira</small>Separe o pequeno LED vermelho de duas pernas que aparece na foto. Ele fica fora da contagem e não é usado nestas atividades.</div></div></article>
+<article id="p3"><figure><img loading="lazy" src="fotos/etapa-3.jpg" width="1194" height="744" alt="Monte o direcional"><figcaption>À esquerda, os quatro encaixes. À direita, as capas já no lugar.</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 03 de 16</p><h2>Monte o direcional</h2>
+ <p>Comece pelo botão de cima. Centralize uma capa preta sobre a haste laranja. Apoie a placa perto do botão e pressione a capa pelo centro, sem inclinar. Repita nos outros três.</p><small>Entenda</small><p>A capa transmite a força do dedo ao botão. Se ficar torta, pode raspar na vizinha e impedir o retorno. Se houver resistência, pare e confira o alinhamento.</p>
+ <div class="check"><small>Confira</small>Pressione e solte cada direção. Você deve sentir um clique e o retorno da capa. As quatro devem se mover de forma independente.</div></div></article>
+<article id="p4"><figure><img loading="lazy" src="fotos/etapa-4.jpg" width="1194" height="744" alt="Encaixe as quatro cores"><figcaption>1  X azul      2  A vermelho      3  B amarelo      4  Y verde</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 04 de 16</p><h2>Encaixe as quatro cores</h2>
+ <p>Use a foto como guia. Coloque a capa azul no alto e a vermelha à direita. Complete o conjunto com a amarela embaixo e a verde à esquerda. Confira as letras impressas junto aos botões.</p><small>Entenda</small><p>A cor ajuda a encontrar o botão. O processador reconhece A pelo ponto da placa ao qual ele está ligado. Por isso, o botão vermelho pode acender o LED em azul.</p>
+ <div class="check"><small>Confira</small>Sem olhar a legenda, aponte A e B. São os dois botões que você usará juntos na atividade 3.3.</div></div></article>
+<article id="p5"><figure><img loading="lazy" src="fotos/etapa-5.jpg" width="1194" height="744" alt="Diferencie SELECT e START"><figcaption>1  SELECT à esquerda      2  START à direita</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 05 de 16</p><h2>Diferencie SELECT e START</h2>
+ <p>Encaixe as duas capas brancas na parte de baixo da placa. Leia o nome acima de cada uma. Pressione as duas, uma de cada vez, e solte.</p><small>Entenda</small><p>As capas são iguais, mas os sinais chegam ao ESP32-S3 por caminhos diferentes. Para formar os atalhos deste bloco, você vai precisar do botão da esquerda.</p>
+ <div class="check"><small>Confira</small>Confira os dez cliques. Se um botão ficar preso, mantenha a placa sem energia e corrija o encaixe antes de continuar.</div></div></article>
+<article id="p6"><figure><img loading="lazy" src="fotos/etapa-6.jpg" width="1194" height="744" alt="Encontre a luz que responde"><figcaption>1  LED vermelho da frente      2  LED RGB no ESP32-S3, no verso</figcaption></figure>
+ <div><p class="eyebrow">3.0   Montagem • Passo 06 de 16</p><h2>Encontre a luz que responde</h2>
+ <p>Segure a placa pelas bordas e olhe o verso. Localize o pequeno quadrado RGB do Bloco 2. Planeje como acionar os botões pela frente e observar essa luz pelo outro lado.</p><small>Entenda</small><p>O LED RGB gera cores variando a intensidade de vermelho, verde e azul. É ele que o programa controla nestas experiências. O LED vermelho na frente tem outra função.</p>
+ <div class="check"><small>Confira</small>Se o LED da frente ainda estiver solto, deixe-o separado. Você pode fazer todas as atividades de cores sem encaixá-lo.</div></div></article>
+<article id="p7"><figure><img loading="lazy" src="fotos/etapa-7.jpg" width="1194" height="744" alt="Como o ESP32 lê um toque"><figcaption>Exemplo do botão A • GPIO14 é o nome da entrada no ESP32-S3.</figcaption></figure>
+ <div><p class="eyebrow">3.0   Conceito • Passo 07 de 16</p><h2>Como o ESP32 lê um toque</h2>
+ <p>Imagine duas leituras do mesmo botão. Solto, o pino indica 1. Quando você aperta A, o contato fecha um caminho até o terra do circuito, chamado GND. A leitura passa a 0.</p><small>Entenda</small><p>Um resistor interno, chamado pull-up, mantém a entrada em nível alto quando o botão está solto. O programa interpreta o nível baixo como um toque. Essa é a razão de 0 significar “pressionado”.</p>
+ <div class="check"><small>Faça uma previsão</small>Se você mantiver A apertado e soltar só no final, quantas vezes a leitura muda de 1 para 0?</div></div></article>
+<article id="p8"><figure><img loading="lazy" src="fotos/etapa-8.jpg" width="1194" height="744" alt="Escolha onde experimentar"><figcaption>Na bancada, use apenas um kit preparado para a atividade.</figcaption></figure>
+ <div><p class="eyebrow">3.0   Preparação • Passo 08 de 16</p><h2>Escolha onde experimentar</h2>
+ <p>Comece pela prévia ou pelas sequências ilustradas neste PDF. Para usar a placa, o responsável deve confirmar o firmware didático já instalado, a alimentação e a conexão USB adequadas ao kit.</p><small>Entenda</small><p>Na versão de desenvolvimento do site, escolha a atividade e ajuste as cores quando houver essa opção. Use “Conectar ao console” e “Transferir atividade”. Aguarde a confirmação e reinicie para ativar o modo.</p>
+ <div class="check"><small>Antes de testar</small>A transferência salva configurações. A instalação pelo site está bloqueada. Se o kit ainda não foi preparado, continue pela simulação.</div></div></article>
+<div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Bancada do console</strong><p>Na V1B, use os testes de LED somente sem o display conectado. Com a tela instalada, consulte a retomada 3.4.</p><div><a class="lab-link" href="../bancada.html?de=3-bancada#bloco-3-atividade-1">3.1 · Sorteio</a><a class="lab-link" href="../bancada.html?de=3-bancada#bloco-3-atividade-2">3.2 · Cores</a><a class="lab-link" href="../bancada.html?de=3-bancada#bloco-3-atividade-3">3.3 · Combinações</a></div></div><section id="sim"><h2>Teste os controles</h2><select aria-label="Atividade" id="mode"><option value="1">3.1 • Sorteio</option><option value="2">3.2 • Mapa de cores</option><option value="3">3.3 • Combinações</option></select>
+<div class="lamp" aria-live="polite"><span id="led"></span><strong id="state"></strong><div id="value"></div></div>
+<p id="guide"></p><div id="keys"></div><div id="combos"></div>
+<details id="editor"><summary>Editar as cores</summary><div id="fields"></div><button id="reset">Restaurar exemplo</button></details>
+<p>Simulação local, sem USB. As cores e os tempos exibidos dependem do navegador.</p></section>
+<article id="p9"><figure><img loading="lazy" src="fotos/etapa-9.jpg" width="1194" height="744" alt="Uma cor a cada toque"><figcaption>Exemplo de três sorteios • a segunda cor pode repetir a primeira.</figcaption></figure>
+ <div><p class="eyebrow">3.1   Sorteio • Passo 09 de 16</p><h2>Uma cor a cada toque</h2>
+ <p>Preveja o que vai acontecer ao pressionar A três vezes. Agora aperte, segure por um instante e solte. Faça mais dois toques separados, sempre soltando A entre eles.</p><small>Entenda</small><p>O programa sorteia uma entre oito cores quando reconhece um novo toque. Segurar o botão mantém o resultado. Ao soltar, a luz continua acesa até o próximo sorteio.</p>
+ <div class="check"><small>Investigue</small>Dois resultados iguais não revelam se houve um novo sorteio. Repita com outros botões. A cor se mantém depois que você solta?</div><p><a href="#sim" data-select="1">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p9#bloco-3-atividade-1">Bancada USB · 3.1 →</a></div></article>
+<article id="p10"><figure><img loading="lazy" src="fotos/etapa-10.jpg" width="1194" height="744" alt="Escolha a cor de cada botão"><figcaption>Mapa de exemplo • as cores do LED podem ser diferentes das capas.</figcaption></figure>
+ <div><p class="eyebrow">3.2   Mapeamento • Passo 10 de 16</p><h2>Escolha a cor de cada botão</h2>
+ <p>No painel de cores, associe A ao azul e B ao amarelo. Escolha cores fáceis de distinguir para os outros botões. Na bancada preparada, transfira o mapa e reinicie. Teste A, B e A.</p><small>Entenda</small><p>Agora o programa consulta uma tabela. Mantendo o mesmo mapa, cada toque em A produz azul. Quando você solta todos os botões, o LED apaga. Compare com o que observou no sorteio.</p>
+ <div class="check"><small>Desafio</small>Troque somente as cores atribuídas a A e B. Repita a sequência e explique por que a resposta mudou sem trocar as capas.</div><p><a href="#sim" data-select="2">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p10#bloco-3-atividade-2">Bancada USB · 3.2 →</a></div></article>
+<article id="p11"><figure><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><label>LEFT<input aria-label="Cor de LEFT" placeholder="Cor observada" maxlength="16"></label><label>DOWN<input aria-label="Cor de DOWN" placeholder="Cor observada" maxlength="16"></label><label>UP<input aria-label="Cor de UP" placeholder="Cor observada" maxlength="16"></label><label>RIGHT<input aria-label="Cor de RIGHT" placeholder="Cor observada" maxlength="16"></label><label>SELECT<input aria-label="Cor de SELECT" placeholder="Cor observada" maxlength="16"></label><label>A<input aria-label="Cor de A" placeholder="Cor observada" maxlength="16"></label><label>B<input aria-label="Cor de B" placeholder="Cor observada" maxlength="16"></label><label>X<input aria-label="Cor de X" placeholder="Cor observada" maxlength="16"></label><label>Y<input aria-label="Cor de Y" placeholder="Cor observada" maxlength="16"></label><label>START<input aria-label="Cor de START" placeholder="Cor observada" maxlength="16"></label></div><figcaption>Anote a cor vista com o botão pressionado. Use papel se preferir.</figcaption></figure>
+ <div><p class="eyebrow">3.2   Registro • Passo 11 de 16</p><h2>Teste as dez entradas</h2>
+ <p>Defina o mapa antes de testar. Diga em voz alta a cor esperada, pressione um botão por vez e registre o que observou. Solte cada botão antes de passar ao próximo.</p><small>Entenda</small><p>Cada linha da tabela corresponde a uma entrada física. Repetir a mesma sequência ajuda a perceber duas associações trocadas ou uma tecla que não voltou à posição inicial.</p>
+ <div class="check"><small>Confira</small>Se duas cores saírem iguais, confira o mapa antes de revisar o encaixe. Escolha duas cores bem diferentes e repita o teste.</div><p><a href="#sim" data-select="2">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p11#bloco-3-atividade-2">Bancada USB · 3.2 →</a></div></article>
+<article id="p12"><figure><img loading="lazy" src="fotos/etapa-12.jpg" width="1194" height="744" alt="O que acontece com A e B juntos?"><figcaption>Exemplo • escolha uma terceira cor para distinguir o par.</figcaption></figure>
+ <div><p class="eyebrow">3.3   Combinações • Passo 12 de 16</p><h2>O que acontece com A e B juntos?</h2>
+ <p>No painel de 3.3, confira as cores individuais e defina também as dos três pares. Experimente A azul, B amarelo e A + B branco. Teste cada botão sozinho. Depois, segure os dois juntos.</p><small>Entenda</small><p>O programa verifica se A e B estão pressionados ao mesmo tempo. Se estiverem, dá prioridade à cor do par. O branco foi escolhido no mapa. Ele não resulta da mistura automática das duas cores.</p>
+ <div class="check"><small>Faça uma previsão</small>Mantenha A pressionado e solte apenas B. Qual cor deve voltar? Solte A também. O que acontece?</div><p><a href="#sim" data-select="3">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p12#bloco-3-atividade-3">Bancada USB · 3.3 →</a></div></article>
+<article id="p13"><figure><img loading="lazy" src="fotos/etapa-13.jpg" width="1194" height="744" alt="Use SELECT como atalho"><figcaption>Os contornos marcam os dois botões que devem ficar pressionados.</figcaption></figure>
+ <div><p class="eyebrow">3.3   Combinações • Passo 13 de 16</p><h2>Use SELECT como atalho</h2>
+ <p>Segure SELECT com um dedo e pressione a direção para cima com outro. Mantenha o par por meio segundo e solte ambos. Repita com SELECT e a direção para baixo.</p><small>Entenda</small><p>No programa de jogos, esses pares representam MENU e OPTION. Aqui você vê a cor atribuída a cada par. Assim, consegue testar os comandos antes de instalar a tela.</p>
+ <div class="check"><small>Confira</small>Se a resposta for a de uma direção isolada, confira se usou o botão branco da esquerda e se os dois ficaram pressionados juntos.</div><p><a href="#sim" data-select="3">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p13#bloco-3-atividade-3">Bancada USB · 3.3 →</a></div></article>
+<article id="p14"><figure><img loading="lazy" src="fotos/etapa-14.jpg" width="1194" height="744" alt="Juntos ou em sequência?"><figcaption>Na região marcada, as duas entradas estão ativas ao mesmo tempo.</figcaption></figure>
+ <div><p class="eyebrow">3.3   Tempo • Passo 14 de 16</p><h2>Juntos ou em sequência?</h2>
+ <p>Compare dois gestos. Primeiro, aperte A, solte e só então aperte B. Depois, mantenha A pressionado enquanto aperta B. Observe a cor final com os dois ainda apertados.</p><small>Entenda</small><p>O programa espera cerca de 30 ms para filtrar pequenas oscilações do contato. Em 3.3, aguarda cerca de 100 ms de estabilidade para mostrar uma nova seleção. Esse tempo dá margem para o segundo dedo chegar.</p>
+ <div class="check"><small>Confira sua hipótese</small>Mesmo que a cor de A apareça primeiro, o par pode assumir o controle depois. O que importa é manter os dois pressionados juntos.</div><p><a href="#sim" data-select="3">Experimentar no simulador</a></p><a class="lab-link" href="../bancada.html?de=3-p14#bloco-3-atividade-3">Bancada USB · 3.3 →</a></div></article>
+<article id="p15"><figure><img loading="lazy" src="fotos/etapa-15.jpg" width="1194" height="744" alt="Descubra o modo pelo LED"><figcaption>A mesma entrada pode produzir respostas diferentes.</figcaption></figure>
+ <div><p class="eyebrow">Revisão • Passo 15 de 16</p><h2>Descubra o modo pelo LED</h2>
+ <p>Leia as três pistas e tente identificar o modo de cada teste. Em seguida, explique o caminho que vai do clique ao LED usando as palavras entrada, programa e saída.</p><small>Entenda</small><p>Em I, o sorteio de 3.1 conserva a última cor. Em II, o mapa de 3.2 associa uma cor a cada botão. Em III, a regra de 3.3 reconhece o par e dá prioridade a ele.</p>
+ <div class="check"><small>Fim da montagem</small>Para encerrar, passe a chave para OFF. Antes de montar o display no próximo bloco, retire os cabos e peça ao responsável que remova a bateria.</div></div></article>
+<article id="p16"><figure><video controls playsinline preload="metadata" src="controles.mp4" poster="fotos/etapa-16.jpg"></video><figcaption>Prévia gerada com o código do projeto • não é uma foto da placa.</figcaption></figure>
+ <div><p class="eyebrow">3.4   Após o Bloco 4 • Passo 16 de 16</p><h2>Botões ao vivo</h2>
+ <p>Volte a esta página depois de montar o display, se o seu kit tiver a atividade 3.4. Por enquanto, leia a tela acima. Quais são as duas colunas que mostram 0?</p><small>Entenda</small><p>SELECT chega ao GPIO16 e a direção para cima ao GPIO7. Os dois zeros indicam o par pressionado. A cor agora aparece em um LED desenhado na tela. A linha inferior registra quantos botões diferentes já foram usados.</p>
+ <div class="check"><small>Missão extra</small>Encontre os dois zeros no exemplo. Na atividade, experimente as dez entradas até chegar a 10 de 10. Repetir uma tecla aumenta a contagem?</div></div></article>
+<div class="journey-links"><a href="../processador/index.html">← Processador</a><a href="../display/index.html">Próximo · Display →</a></div><footer><a href="../index.html">Voltar ao índice</a> · <a href="#top">Início do bloco</a></footer>
+</main><script>'use strict';
+const names=['LEFT','DOWN','UP','RIGHT','A','B','SELECT','START','Y','X','A + B','SELECT + UP','SELECT + DOWN'];
+const pins=[4,6,7,21,14,15,16,17,18,8];
+const initial=['#ff478d','#8331de','#00e3ef','#ff8317','#305aff','#ffdf29','#13ca48','#818181','#ffffff','#f42b33','#ffffff','#00ff88','#ff0066'];
+const palette=['#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#ff8000','#8000ff'];
+function pick(mask,mode){
+ if(mode===3){
+  if((mask&68)===68)return 11;
+  if((mask&66)===66)return 12;
+  if((mask&48)===48)return 10;
+ }
+ return names.findIndex((n,i)=>i<10&&(mask&(1<<i)));
+}
+function engine(roll=Math.random){
+ let mode=1,choice=-1,color=null,count=0,colors=[...initial];
+ function press(mask){
+  const next=pick(mask,mode);
+  if(next!==choice){
+   choice=next;
+   if(next<0){if(mode!==1)color=null;}
+   else {if(mode===1)count++;color=mode===1?palette[Math.floor(roll()*8)]:colors[next];}
+  }
+  return {choice,color,count};
+ }
+ return {press,start(n){mode=n;choice=-1;color=null;count=0;},set(i,v){colors[i]=v;if(mode>1&&choice===i)color=v;}};
+}
+if(typeof document==='undefined'){module.exports={pick,engine,initial};}else{
+ const $=s=>document.getElementById(s),sim=engine(),holds=new Map();let timer=0;
+ const draw=mask=>{
+  const {choice,color,count}=sim.press(mask);
+  $('led').style.background=color||'#31405a';
+  $('state').textContent=choice<0?(color?'Cor mantida':'LED apagado'):names[choice];
+  $('value').textContent=(color||'').toUpperCase()+(count?'  ·  Sorteios '+count:'');
+ };
+ function refresh(){
+  const mask=[...holds.values()].reduce((v,m)=>v|m,0);
+  document.querySelectorAll('[data-mask]').forEach(b=>b.classList.toggle('down',(Number(b.dataset.mask)&mask)===Number(b.dataset.mask)));
+  clearTimeout(timer);timer=setTimeout(()=>draw(mask),mask&&$('mode').value==='3'?100:30);
+ }
+ function key(target,mask,title){
+  const b=document.createElement('button');b.type='button';b.textContent=title;b.dataset.mask=mask;
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);holds.set(e.pointerId,mask);refresh();};
+  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{if(holds.delete(e.pointerId))refresh();};
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=e=>{if(e.detail===0){holds.set(b,mask);refresh();setTimeout(()=>{holds.delete(b);refresh();},550);}};
+  target.appendChild(b);
+ }
+ names.slice(0,10).forEach((n,i)=>key($('keys'),1<<i,n));
+ [48,68,66].forEach((m,i)=>key($('combos'),m,names[10+i]));
+ function setup(){
+  const m=Number($('mode').value);clearTimeout(timer);holds.clear();sim.start(m);draw(0);
+  $('combos').hidden=m!==3;$('editor').hidden=m===1;
+  document.querySelectorAll('[data-mask]').forEach(b=>b.classList.remove('down'));
+  $('guide').textContent=['','Aperte e solte A várias vezes. A cor permanece.','Segure um botão até ver a cor. Solte para apagar.','Segure duas teclas juntas ou use um dos três atalhos.'][m];
+  document.querySelectorAll('#fields label').forEach((l,i)=>l.hidden=m!==3&&i>=10);
+ }
+ names.forEach((n,i)=>{const l=document.createElement('label'),input=document.createElement('input');l.textContent=n+(i<10?' · GPIO'+pins[i]:'');input.type='color';input.value=initial[i];input.oninput=()=>sim.set(i,input.value);l.appendChild(input);$('fields').appendChild(l);});
+ $('reset').onclick=()=>{document.querySelectorAll('#fields input').forEach((e,i)=>{e.value=initial[i];sim.set(i,e.value);});setup();};
+ $('mode').onchange=setup; window.addEventListener('blur',()=>{holds.clear();refresh();});setup();
+ document.querySelectorAll('[data-select]').forEach(el=>el.onclick=()=>{$('mode').value=el.dataset.select;setup();});
+}
+</script></body></html>

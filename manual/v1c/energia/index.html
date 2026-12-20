@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f3">
+<title>Energia · Hands on Lab V1C</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#1c1b2b;--sub:#575568;--bg:#f8f7f3;--vio:#6040cd;--lt:#ece8fc;--rule:#dfdce4;--green:#046d53}
+html{font:16px/1.56 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);scroll-padding-top:12px}
+body,h1,h2,h3,figure,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}
+button{border:0;background:transparent;font-weight:650;min-height:44px;padding:9px 14px;border-radius:10px;line-height:1.35}
+button:hover{background:#e8e5ed}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9f83ff;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+.primary{color:white;background:var(--vio);padding:13px 23px}
+.primary:hover{background:#4727ae}
+header,footer{border-bottom:1px solid var(--rule);background:var(--bg)}
+.shell{max-width:1190px;padding:0 4%;margin:auto}
+.bar,.pair,.brand,.nav,.caption,.presets{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{min-height:72px}.brand{gap:5px;font-size:20px;font-weight:800;letter-spacing:-.8px;padding:0}
+.brand b{color:var(--vio)}.mark{display:flex;align-items:flex-end;gap:3px;margin-right:6px;transform:skew(-10deg)}
+.mark i{height:14px;width:6px;border-radius:2px;background:var(--vio)}.mark i:nth-child(2){height:26px}.mark i:last-child{height:19px}
+.small,.tag,.kicker{font-size:12px;font-weight:750;letter-spacing:.095em;text-transform:uppercase;color:var(--vio)}
+.small{color:var(--sub);font-size:11px}.mid{margin-right:auto;border-left:1px solid #cdcad6;padding-left:16px;margin-left:6px}
+.outline{border:1px solid #cecbd8;font-size:14px}
+main{min-height:60vh;padding-bottom:28px}
+.hero,.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:4.5%;align-items:center;padding:clamp(30px,5vw,68px) 0}
+.hero h1{font-size:clamp(58px,7vw,90px);letter-spacing:-.07em;line-height:1.05;margin:12px 0 18px}
+.hero h2{font-size:clamp(23px,2.2vw,31px);line-height:1.18;letter-spacing:-.045em;margin-bottom:15px}
+.lead{color:var(--sub);font-size:17px;max-width:50ch}
+.hero img{width:100%;display:block;border-radius:24px}
+.hero figcaption{font-size:12px;line-height:1.45;margin-top:8px;color:var(--sub)}
+.safety{font-size:15px;background:#fff2d7;border-left:4px solid #d28b00;padding:13px 16px;border-radius:4px 10px 10px 4px;margin:18px 0}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--rule);gap:10px;padding:18px 0 10px}
+.steps button{text-align:left;line-height:1.5;font-size:14px;padding:10px}
+.steps span{display:block;color:var(--vio);font-size:12px;font-variant-numeric:tabular-nums}
+.track{display:flex;gap:4px;margin:11px 0 0}.track i{background:var(--rule);height:5px;border-radius:3px;flex:1}.track .filled{background:var(--vio)}
+.where{margin-top:22px}
+h1{font-size:clamp(28px,3.55vw,45px);letter-spacing:-.05em;line-height:1.13;margin:21px 0 0}
+.grid{grid-template-columns:1.13fr 1fr;align-items:start;padding:26px 0 18px}
+.grid>*{min-width:0}.photo{position:sticky;top:18px}
+.shot{display:block;position:relative;overflow:hidden;aspect-ratio:1.6;width:100%;border-radius:16px;background:#e2dfeb;padding:0;min-height:0}
+.shot img,.shot svg{position:absolute;display:block;pointer-events:none}
+.shot img{max-width:none;height:auto}
+.shot svg{inset:0;width:100%;height:100%}
+.caption{align-items:flex-start;flex-wrap:wrap;font-size:13px;margin:14px 0 9px;gap:8px 15px}
+.pin{display:inline-flex;gap:7px;align-items:baseline;font-weight:620}
+.pin b{border-radius:50%;background:var(--vio);color:white;font-size:12px;line-height:21px;text-align:center;flex:none;width:21px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font-size:14px;color:var(--vio);padding:8px 10px}
+.instruction>p:first-child{font-size:18px;line-height:1.56}
+.explain{margin:21px 0 0;padding-top:18px;border-top:1px solid var(--rule);color:var(--sub);font-size:16px}
+.explain p{margin:5px 0 15px}
+.check{background:var(--lt);padding:15px 17px;border-radius:12px;font-size:15px}
+.check strong{display:block;color:#4e32af;margin-bottom:4px}
+footer{position:sticky;bottom:0;border:0;border-top:1px solid var(--rule);z-index:3;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.nav{font-size:14px}
+#status{font-size:12px;color:var(--sub);text-align:center}
+fieldset{border:0;padding:0;margin:0}legend,.prompt,h3{font-size:17px;line-height:1.3;font-weight:750;margin:0 0 11px}
+.panel{background:white;border:1px solid var(--rule);border-radius:15px;margin-top:17px;padding:18px}
+.panel p{font-size:15px;margin:9px 0 0}.row{display:flex;gap:11px;padding:10px 0;cursor:pointer;font-size:15px;align-items:flex-start}
+.row+.row{border-top:1px solid #edeaf1}input{accent-color:var(--vio)}input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:2px 0 0;flex:none}
+textarea{display:block;resize:vertical;min-height:86px;width:100%;background:var(--bg);border:1px solid #ccc7d6;border-radius:8px;padding:10px;margin-top:9px}
+.labline{margin:20px 0}.labline input{width:100%;margin:15px 0 0}
+.lamp{width:25px;height:25px;border-radius:50%;border:2px solid #e0a323;background:#ffbe12;flex:none}
+.readout{background:var(--ink);color:#fff;border-radius:12px;padding:14px;margin:15px 0}.readout b{font-variant-numeric:tabular-nums}
+.presets{align-items:stretch;justify-content:normal;gap:7px;flex-wrap:wrap}.presets button{font-size:14px;background:var(--lt);color:#452ca0}
+.presets button[aria-pressed=true]{color:white;background:var(--vio)}
+.routes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:15px 0}
+.routes span{background:#eeeafc;color:#452ca0;padding:6px 9px;border-radius:7px;font-weight:700;font-size:14px}
+dialog{border:0;border-radius:18px;width:min(460px,96vw);max-width:96vw;padding:0;color:var(--ink);background:white;max-height:92dvh}
+dialog::backdrop{background:#151022b5}
+dialog .pair{background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--rule);padding:10px 16px}
+dialog .pair h2{font-size:17px}#list{padding:6px 14px 16px}
+#list button{display:flex;width:100%;text-align:left;font-size:14px;gap:15px;align-items:center}
+#list span{color:var(--vio);font-size:13px}#list [aria-current=step]{background:var(--lt)}
+#zoom{width:min(1150px,96vw);overflow:hidden}
+#detail{overflow:auto;max-height:73dvh;background:var(--ink)}#detail .shot{border-radius:0}#detail .shot img{max-width:none}
+#zoom .tools{justify-content:center}
+details{font-size:14px;margin:20px 0 0;color:var(--sub)}summary{font-weight:650}
+a{color:#5133b1}li{margin:8px 0}
+@media(max-width:850px){
+ .hero,.grid{grid-template-columns:1fr;gap:19px;padding:19px 0}
+ .hero figure{grid-row:1}.hero img{max-height:38vh;object-fit:contain;background:#e6e3f4;border-radius:16px}
+ .hero h1{margin:6px 0 12px;font-size:54px}.hero h2{font-size:24px}.hero .lead{font-size:16px}
+ .hero figcaption{font-size:11px}.hero .primary{width:100%}
+ .steps{grid-template-columns:repeat(3,1fr);gap:4px}.steps button{padding:7px 3px;font-size:13px}
+ .photo{position:static}.grid{gap:12px}.instruction>p:first-child{font-size:17px}
+ .shell{max-width:680px;padding:0 5%}.bar{min-height:61px}
+ .mid{display:none}.brand{font-size:18px}.where{margin-top:17px}
+ .tools button{min-height:40px}.nav .primary{padding:12px 18px}
+ #status{font-size:11px;line-height:1.3}
+ h1{margin-top:15px;font-size:clamp(25px,6vw,35px)}
+ .caption{margin:10px 0 3px;font-size:13px}.outline{padding:8px 11px}
+ .tag,.kicker,.small{font-size:10px}.nav{gap:4px}
+ footer{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){#status{display:none}.hero img{max-height:30vh}.hero figure{margin-bottom:0}.tools button{padding:7px;font-size:13px}.panel{padding:14px}.hero{gap:14px}.safety{font-size:14px}.hero .lead{font-size:15px}}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head>
+<body>
+<header><div class="shell"><div class="bar"><button class="brand" id="home" aria-label="Hands on Lab, voltar à abertura"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>hands on <b>lab</b></button><a class="lab-index" href="../index.html">Índice</a><button class="outline" id="menu">☰ &nbsp; Etapas</button></div></div></header>
+<div class="shell"><main id="content" tabindex="-1"></main></div>
+<footer hidden><div class="shell"><div class="nav"><button id="prev" class="outline">← Voltar</button><span id="status" role="status"></span><button class="primary" id="next">Avançar →</button></div></div></footer>
+<dialog id="index" aria-labelledby="indice"><div class="pair"><h2 id="indice">Bloco 1 · Energia</h2><button data-close>Fechar ×</button></div><nav id="list"></nav></dialog>
+<dialog id="zoom" aria-labelledby="zTitle"><div class="pair"><h2 id="zTitle">Detalhe</h2><button data-close>Fechar ×</button></div><div id="detail"></div><div class="tools"><button id="less" aria-label="Diminuir ampliação">−</button><button id="scale">100%</button><button id="more" aria-label="Aumentar ampliação">+</button><button id="overlay">Ocultar marcas</button></div></dialog>
+<script>
+const pages=[
+ {
+  "fase": "Descobrir",
+  "titulo": "O que dá vida ao console?",
+  "id": 15,
+  "frame": [
+   156,
+   85,
+   760
+  ],
+  "marks": [
+   [
+    234,
+    127,
+    220,
+    103
+   ],
+   [
+    192,
+    295,
+    283,
+    92
+   ],
+   [
+    202,
+    406,
+    247,
+    86
+   ]
+  ],
+  "legenda": "1  Conversores e carregador     2  Suporte     3  Bateria",
+  "acao": "Na bancada, separe a placa principal, o suporte com dois fios, o parafuso, a porca, o carregador TP4056 e os conversores de 3,3 V e 5 V. Tenha uma chave pequena adequada a cada parafuso.",
+  "porque": "A bateria armazena energia. A tensão, medida em volts (V), é a diferença de potencial entre dois pontos. O carregador controla a recarga. Cada conversor ajusta a tensão que chega a uma parte do console. Qual deles você espera encontrar perto da entrada USB?",
+  "check": "Mantenha a bateria separada e protegida. Nesta etapa, o ESP32 e o display ficam fora da placa.",
+  "extra": ""
+ },
+ {
+  "fase": "Descobrir",
+  "titulo": "Localize a chave e o borne",
+  "id": 15,
+  "frame": [
+   497,
+   125,
+   460
+  ],
+  "marks": [
+   [
+    810,
+    198,
+    74,
+    74
+   ],
+   [
+    706,
+    302,
+    57,
+    60
+   ]
+  ],
+  "legenda": "1  Chave lateral     2  Borne verde de dois parafusos",
+  "acao": "Vire a placa para o lado sem botões. Deixe a área SDCARD no alto à esquerda e localize a chave lateral. Deslize-a até OFF. Desconecte qualquer cabo USB.",
+  "porque": "O borne prende os fios do suporte e faz contato elétrico com a placa. A chave abre ou fecha o caminho de alimentação dos conversores. Mesmo em OFF, a bateria conectada pode alimentar parte do circuito.",
+  "check": "Faça toda a montagem com o suporte vazio, sem cabo USB e sem peças metálicas soltas sobre a placa.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Prenda o fio vermelho",
+  "id": 32,
+  "frame": [
+   418,
+   183,
+   551
+  ],
+  "marks": [
+   [
+    707,
+    321,
+    126,
+    89
+   ]
+  ],
+  "legenda": "1  Entrada do fio vermelho no borne",
+  "acao": "Com o suporte vazio e solto, identifique o fio vermelho. Afrouxe um pouco o parafuso do terminal positivo. Introduza a ponta metálica na abertura lateral, até que a parte desencapada fique dentro do borne. Aperte sem forçar.",
+  "porque": "Na orientação da foto do passo 5, o vermelho entra à esquerda. O parafuso pressiona o condutor. Se prender apenas a capa plástica, o fio pode parecer firme e ainda assim não conduzir.",
+  "check": "Confirme a identificação do positivo no kit. Se a marcação divergir da foto ou estiver ilegível, pare e peça a conferência do responsável.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Complete o par de fios",
+  "id": 42,
+  "frame": [
+   495,
+   328,
+   492
+  ],
+  "marks": [
+   [
+    748,
+    498,
+    117,
+    102
+   ]
+  ],
+  "legenda": "1  Aperto do segundo terminal com o suporte vazio",
+  "acao": "Conecte o fio preto ao terminal negativo, ao lado do vermelho. Aperte o segundo parafuso. Segure cada fio pela capa perto do borne e dê um puxão leve, um de cada vez.",
+  "porque": "Corrente é o movimento ordenado de cargas elétricas. Ela precisa de um caminho fechado. Um fio solto pode interromper esse caminho. Fios de cobre expostos que se tocam podem causar um curto-circuito.",
+  "check": "Os fios estão firmes, sem cobre exposto e sem nenhuma ponta solta. Confira a posição dos dois na próxima foto.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Confira a polaridade",
+  "id": 61,
+  "frame": [
+   330,
+   336,
+   662
+  ],
+  "marks": [
+   [
+    677,
+    522,
+    91,
+    102
+   ],
+   [
+    864,
+    622,
+    109,
+    109
+   ]
+  ],
+  "legenda": "1  Vermelho à esquerda e preto à direita     2  Mola à direita",
+  "acao": "Com a mola à direita, siga os fios desde o suporte até o borne. O vermelho vem do contato positivo, à esquerda. O preto sai do lado da mola, negativo. A foto mostra uma montagem mais adiantada. Observe apenas os fios.",
+  "porque": "As cores ajudam a seguir as conexões, mas os sinais + e − indicam a polaridade. Inverter os fios troca os polos que chegam à placa.",
+  "check": "Confira o trajeto completo. Nenhum fio deve passar por baixo do suporte nem ficar esticado.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Alinhe o suporte",
+  "id": 45,
+  "frame": [
+   384,
+   43,
+   610
+  ],
+  "marks": [
+   [
+    781,
+    104,
+    94,
+    112
+   ],
+   [
+    831,
+    293,
+    98,
+    86
+   ]
+  ],
+  "legenda": "1  Parafuso     2  Furo central do suporte",
+  "acao": "Posicione o suporte vazio sobre a área BATTERY CASE, com a mola à direita. Alinhe o furo central com o da placa e passe o parafuso por dentro do suporte.",
+  "porque": "A cabeça do parafuso fica dentro do suporte. A haste atravessa a placa para receber a porca na face dos botões.",
+  "check": "O suporte está apoiado na placa, sem apertar os fios. Se os furos não coincidirem, reposicione a peça.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Segure a porca na frente",
+  "id": 51,
+  "frame": [
+   411,
+   93,
+   577
+  ],
+  "marks": [
+   [
+    672,
+    234,
+    94,
+    94
+   ]
+  ],
+  "legenda": "1  Porca entre os dois grupos de botões",
+  "acao": "Segure a cabeça do parafuso, vire a placa e rosqueie a porca com os dedos. Comece com poucas voltas. Se travar logo no início, solte e alinhe de novo.",
+  "porque": "A porca deve avançar reta. Quando entra inclinada, a rosca pode se danificar e a fixação perde firmeza.",
+  "check": "Confira se a porca está assentada e se não encosta nos botões.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Termine a fixação",
+  "id": 55,
+  "frame": [
+   302,
+   163,
+   490
+  ],
+  "marks": [
+   [
+    488,
+    290,
+    88,
+    82
+   ],
+   [
+    602,
+    327,
+    75,
+    92
+   ]
+  ],
+  "legenda": "1  Parafuso central     2  Mola do suporte",
+  "acao": "Volte ao verso. Segure a porca e aperte o parafuso até o suporte parar de se mover. Pare assim que ele estiver firme. Retire a ferramenta e examine os fios.",
+  "porque": "Essa fixação absorve o esforço de colocar e retirar a bateria. Um aperto excessivo pode deformar o suporte ou curvar a placa.",
+  "check": "Confirme que a mola continua livre, o suporte está firme e a bateria permanece fora.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Encaixe o carregador",
+  "id": 59,
+  "frame": [
+   307,
+   91,
+   550
+  ],
+  "marks": [
+   [
+    501,
+    179,
+    236,
+    142
+   ],
+   [
+    682,
+    189,
+    65,
+    73
+   ]
+  ],
+  "legenda": "1  Módulo TP4056     2  Porta USB-C voltada para fora",
+  "acao": "Encontre TP4056 junto à chave. Posicione a porta USB-C na borda da placa, voltada para a direita. Confira todos os pinos antes de pressionar as extremidades rígidas do módulo, alternando os lados.",
+  "porque": "Essa é a entrada de recarga da bateria. O ESP32 terá outras portas USB. Cada porta tem uma função própria no kit.",
+  "check": "O módulo está paralelo à placa e a entrada USB-C está acessível. Mantenha o cabo desconectado.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Leia as duas tensões",
+  "id": 59,
+  "frame": [
+   135,
+   244,
+   582
+  ],
+  "marks": [
+   [
+    240,
+    310,
+    155,
+    277
+   ],
+   [
+    407,
+    276,
+    163,
+    280
+   ]
+  ],
+  "legenda": "1  Encaixe 3V3 junto ao SD     2  Encaixe 5V junto à chave",
+  "acao": "Leia a escrita branca na placa. 3V3 significa 3,3 volts. O outro espaço é de 5 volts. Identifique a saída de cada conversor pela etiqueta ou pela identificação verificada do kit.",
+  "porque": "Os dois módulos têm o mesmo formato. A inscrição na placa indica o que deve entrar naquele lugar. Ela não garante que o módulo na sua mão tenha a saída correta.",
+  "check": "Se os módulos não estiverem identificados, peça ajuda antes de continuar. Não use a cor como critério nem troque as posições para testar.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Encontre a entrada e a saída",
+  "id": 60,
+  "frame": [
+   178,
+   125,
+   671
+  ],
+  "marks": [
+   [
+    415,
+    435,
+    95,
+    82
+   ],
+   [
+    414,
+    158,
+    105,
+    82
+   ]
+  ],
+  "legenda": "1  VIN, entrada     2  VOUT, saída",
+  "acao": "Localize VIN e VOUT no conversor de 3,3 V. Com a placa na posição de referência, deixe VIN para o lado do suporte e VOUT para a borda superior. Confira também os dois pontos GND.",
+  "porque": "VIN recebe a tensão de entrada. VOUT fornece a tensão regulada. GND é a referência comum usada para comparar as tensões.",
+  "check": "Compare os quatro cantos do módulo com os quatro encaixes. Não pressione se a posição das marcações for diferente da mostrada.",
+  "extra": ""
+ },
+ {
+  "fase": "Montar",
+  "titulo": "Instale os dois conversores",
+  "id": 62,
+  "frame": [
+   222,
+   190,
+   565
+  ],
+  "marks": [
+   [
+    430,
+    292,
+    141,
+    218
+   ],
+   [
+    572,
+    278,
+    157,
+    225
+   ]
+  ],
+  "legenda": "1  Conversor de 3,3 V     2  Conversor de 5 V",
+  "acao": "Instale primeiro o de 3,3 V ao lado de SDCARD. Repita a conferência de VIN e VOUT no de 5 V e encaixe-o perto da chave. Pressione de maneira uniforme, sem forçar.",
+  "porque": "A tensão da bateria varia conforme a carga. Os conversores ajustam essa tensão para manter duas saídas diferentes enquanto o circuito estiver nas condições de operação.",
+  "check": "Os dois módulos estão nivelados, com todos os pinos encaixados. Confira novamente as tensões. Só então avance.",
+  "extra": ""
+ },
+ {
+  "fase": "Prever",
+  "titulo": "O que vai acender?",
+  "id": 63,
+  "frame": [
+   105,
+   235,
+   721
+  ],
+  "marks": [
+   [
+    595,
+    406,
+    115,
+    140
+   ],
+   [
+    502,
+    435,
+    54,
+    107
+   ]
+  ],
+  "legenda": "1  Chave em OFF     2  Marcações ON e OFF",
+  "acao": "Antes de ligar, faça sua previsão. Mesmo sem processador e sem tela, o que deve acontecer com os dois indicadores ao passar de OFF (desligado) para ON (ligado)? O que você espera ao voltar para OFF?",
+  "porque": "Um LED é um componente que emite luz quando passa corrente por ele no sentido correto. Há um em cada linha de alimentação. O LED RGB programável pertence ao ESP32 e entrará em cena no próximo bloco.",
+  "check": "Registre a previsão antes de observar e confira a montagem com o responsável.",
+  "extra": "preflight"
+ },
+ {
+  "fase": "Experimentar",
+  "titulo": "1.1  •  Ligue e desligue",
+  "id": 65,
+  "frame": [
+   134,
+   206,
+   677
+  ],
+  "marks": [
+   [
+    373,
+    358,
+    50,
+    53
+   ],
+   [
+    631,
+    398,
+    111,
+    130
+   ]
+  ],
+  "legenda": "1  Indicadores das duas linhas     2  Chave em ON",
+  "acao": "Com a conferência concluída, deixe o responsável instalar a bateria apropriada ao kit, em OFF, respeitando os sinais do suporte. O polo negativo fica na mola. Com USB desconectado, passe para ON, observe os dois LEDs e volte para OFF.",
+  "porque": "Com a chave fechada, os conversores alimentam os circuitos dos indicadores. Ao abrir a chave, os LEDs devem apagar. Podem levar um instante enquanto os capacitores descarregam.",
+  "check": "Se um LED não acender, volte para OFF. Peça ao responsável que retire a alimentação e confira fios, encaixes e tensões antes de repetir. Nunca mova módulos energizados.",
+  "extra": "observe"
+ },
+ {
+  "fase": "Observar",
+  "titulo": "1.2  •  Compare o brilho",
+  "id": 65,
+  "frame": [
+   173,
+   262,
+   460
+  ],
+  "marks": [
+   [
+    372,
+    358,
+    50,
+    53
+   ]
+  ],
+  "legenda": "1  Dois LEDs próximos, um em cada linha de alimentação",
+  "acao": "Olhe a foto ampliada. Os LEDs parecem ter brilho parecido? Preveja o que mudaria se aumentássemos apenas o resistor em série com um deles. Faça a comparação no simulador.",
+  "porque": "Um resistor limita a corrente, medida em ampères. Um miliampère (mA) equivale a 0,001 A. Para um LED de queda aproximada de 2 V, a corrente é (tensão da linha − 2 V) ÷ resistência. Em 5 V, passar de 300 para 600 ohms reduz a corrente de 10 para 5 mA.",
+  "check": "Brilhos parecidos podem ocorrer em tensões diferentes. A aparência dos LEDs não comprova o valor da tensão. Os valores do exemplo são hipotéticos.",
+  "extra": "lab"
+ },
+ {
+  "fase": "Explicar",
+  "titulo": "1.3  •  Reconheça a recarga",
+  "id": 63,
+  "frame": [
+   324,
+   140,
+   500
+  ],
+  "marks": [
+   [
+    420,
+    265,
+    246,
+    134
+   ],
+   [
+    600,
+    284,
+    71,
+    79
+   ]
+  ],
+  "legenda": "1  Carregador TP4056     2  Entrada de recarga",
+  "acao": "Aponte a entrada de recarga. Em uma demonstração supervisionada com conjunto e fonte já validados, observe os indicadores do próprio carregador no início e ao fim da carga. Sem essa validação, faça apenas a identificação pela foto.",
+  "porque": "O carregador controla a corrente e a tensão aplicadas à bateria. Os sinais de carga em andamento e carga concluída indicam estados do processo. As cores dependem do módulo e não informam a porcentagem.",
+  "check": "O que os LEDs do carregador informam de diferente dos dois LEDs da placa? Registre a diferença. Não conecte uma fonte por tentativa.",
+  "extra": "charge"
+ },
+ {
+  "fase": "Explorar",
+  "titulo": "1.4  •  Siga a energia",
+  "id": 67,
+  "frame": [
+   222,
+   43,
+   706
+  ],
+  "marks": [
+   [
+    437,
+    333,
+    334,
+    95
+   ],
+   [
+    753,
+    161,
+    80,
+    73
+   ],
+   [
+    511,
+    129,
+    171,
+    132
+   ]
+  ],
+  "legenda": "1  Bateria     2  Chave     3  Conversores",
+  "acao": "Comece no suporte e siga o caminho de alimentação até a chave. Depois dela, encontre os dois conversores. Agora procure a porta USB-C do carregador e refaça o caminho da recarga.",
+  "porque": "Na utilização, a energia sai da bateria e passa pela chave até os conversores. Na recarga, entra pela USB-C do módulo TP4056 e vai para a bateria. São funções diferentes.",
+  "check": "Explique por que desligar os indicadores não significa que a bateria foi desconectada fisicamente.",
+  "extra": "route"
+ },
+ {
+  "fase": "Concluir",
+  "titulo": "Tudo pronto para o ESP32?",
+  "id": 62,
+  "frame": [
+   99,
+   183,
+   822
+  ],
+  "marks": [
+   [
+    432,
+    278,
+    285,
+    231
+   ],
+   [
+    621,
+    588,
+    96,
+    94
+   ]
+  ],
+  "legenda": "1  Conversores instalados     2  Fios presos no borne",
+  "acao": "Mostre a outra pessoa onde a energia fica armazenada, quem controla a recarga e quais módulos alimentam o console. Depois, confira o resultado do teste e deixe a bancada pronta para a próxima montagem.",
+  "porque": "Você conseguiu observar um efeito da corrente antes mesmo de instalar o processador. No próximo bloco, o LED RGB permitirá observar algo diferente — um programa em execução.",
+  "check": "Deixe a chave em OFF, o USB desconectado e o suporte vazio antes de encaixar o ESP32. Se algo ficou pendente, retome a etapa correspondente.",
+  "extra": "finish"
+ }
+];
+const photos={"15":"fotos/15.jpg","32":"fotos/32.jpg","42":"fotos/42.jpg","45":"fotos/45.jpg","51":"fotos/51.jpg","55":"fotos/55.jpg","59":"fotos/59.jpg","60":"fotos/60.jpg","61":"fotos/61.jpg","62":"fotos/62.jpg","63":"fotos/63.jpg","65":"fotos/65.jpg","67":"fotos/67.jpg","capa":"fotos/capa.jpg"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const key='hol-v1c-energia-1',num=n=>String(n).padStart(2,'0');
+let state={},persist=true,cur=-1,marked=true,scale=1;
+try{state=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{persist=false}
+const phases=[...new Set(pages.map(p=>p.fase))];
+const groups=['Fios firmes e polaridade conferida','Suporte fixo e nenhuma peça metálica solta','3,3 V junto ao SD e 5 V junto à chave','Bateria adequada e íntegra, conferida pelo responsável','Chave em OFF e USB desconectado'];
+const end=['Sei explicar a função dos dois conversores e do carregador.','Vi os dois indicadores acenderem em ON e apagarem em OFF.','A chave está em OFF e o responsável retirou a alimentação.'];
+const approved=()=>groups.every((_,j)=>state['g'+j]===true);
+const complete=()=>approved()&&state.result==='ok'&&end.every((_,j)=>state['e'+j]===true);
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{persist=false}
+ $('#status').textContent=persist?'Progresso salvo neste dispositivo':'Progresso só nesta sessão'
+}
+function go(i){
+ if(i<-1||i>=pages.length)return;
+ if($('#index').open)$('#index').close();
+ cur=i;marked=true;
+ if(i>=0)state.last=i;
+ try{history.replaceState(null,'',i<0?'#energia':'#passo-'+(i+1))}catch{}
+ render();save();window.scrollTo(0,0);$('#content').focus({preventScroll:true})
+}
+function cover(){
+ const resume=Number.isInteger(state.last)&&pages[state.last];
+ return `<section class="hero"><div><div class="tag">V1C &nbsp; / &nbsp; Bloco 01 de 06</div><h1>Energia</h1><h2>Como o console acende sem o processador?</h2><p class="lead">Monte o circuito de alimentação, acompanhe os dois indicadores e descubra como a bateria abastece o console.</p>
+ <p class="safety"><b>Antes de começar</b><br>Trabalhe com um responsável, em uma bancada limpa. Chave em OFF, bateria fora do suporte e USB desconectado.</p>
+ <button class="primary" data-step="${resume?state.last:0}">${resume?'Retomar passo '+num(state.last+1):'Começar a montagem'} &nbsp; →</button>${resume?'<button data-step="0">Ver do início</button>':''}</div>
+ <figure><img src="${photos.capa}" alt="Vista ilustrativa do verso do console com o circuito de energia montado."><figcaption>Abertura com imagem tratada. Siga as fotos reais de cada passo para montar.</figcaption></figure></section>
+ <nav class="steps" aria-label="Fases">${phases.map((n,j)=>`<button data-step="${pages.findIndex(p=>p.fase===n)}"><span>${num(j+1)}</span>${n}</button>`).join('')}</nav>
+ <details><summary>Sobre este guia e referências</summary><p>Placa fotografada com um conversor de 3,3 V e outro de 5 V. A capa foi retocada com IA. As instruções usam fotos da bancada, com enquadramentos e destaques removíveis. O guia funciona offline e não grava firmware.</p>
+ <ul><li><a href="https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices">CPSC · Cuidados com células de íons de lítio</a></li><li><a href="https://datasheet.lcsc.com/lcsc/1809261820_TOPPOWER-Nanjing-Extension-Microelectronics-TP4056-42-ESOP8_C16581.pdf">Folha de dados do TP4056</a></li></ul>
+ <p>As anotações ficam neste navegador quando o armazenamento local está disponível. Não são enviadas a um servidor.</p></details>`
+}
+function shot(p){
+ const [a,b,d]=p.frame,h=d*.625,r=d*.023;
+ return `<img alt="${p.legenda}" src="${photos[p.id]}" style="width:${100000/d}%;left:${-100*a/d}%;top:${-100*b/h}%">
+ <svg aria-hidden="true" viewBox="${a} ${b} ${d} ${h}" style="display:${marked?'block':'none'}">${p.marks.map(([x,y,w,t],j)=>{
+ const cx=Math.max(x,a+r*1.1),cy=Math.max(y,b+r*1.1);
+ return `<rect x="${x}" y="${y}" width="${w}" height="${t}" rx="${r*.6}" stroke="#23192e" stroke-width="${d*.007}" fill="none"/><rect x="${x}" y="${y}" width="${w}" height="${t}" rx="${r*.6}" stroke="#fff283" stroke-width="${d*.004}" fill="none"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#5938c4" stroke="white" stroke-width="${d*.003}"/><text x="${cx}" y="${cy+.39*r}" fill="white" font-size="${r*1.25}" text-anchor="middle" font-weight="700">${j+1}</text>`
+ }).join('')}</svg>`
+}
+const checks=(arr,k)=>arr.map((label,i)=>`<label class="row"><input type="checkbox" data-field="${k+i}" ${state[k+i]?'checked':''}>${label}</label>`).join('');
+const note=(k,label)=>`<label class="prompt">${label}<textarea data-field="${k}" maxlength="700" placeholder="Anote o que você pensou ou observou…"></textarea></label>`;
+function extra(k){
+ switch(k){
+ case 'preflight':return `<div class="panel">${note('predict','Minha previsão')}<h3 style="margin-top:16px">Conferência antes de ligar</h3>${checks(groups,'g')}<p><b>Não use células avulsas, reaproveitadas ou com o revestimento danificado.</b> O responsável deve verificar a proteção e a compatibilidade da bateria com o kit.</p><p id="ready" role="status"></p></div>`;
+ case 'observe':return `<section class="panel"><fieldset><legend>Qual foi o resultado?</legend>${[['ok','Os dois acenderam e depois apagaram.'],['rev','Um ou ambos não responderam como previsto.'],['skip','Ainda não fiz o teste físico.']].map(([v,t])=>`<label class="row"><input type="radio" name="result" data-field="result" value="${v}" ${state.result===v?'checked':''}>${t}</label>`).join('')}</fieldset><p id="response" role="status"></p><p id="prediction"></p>${note('observed','O que mudou em relação à previsão?')}</section>`;
+ case 'lab':return `<section class="panel"><h3>Simulador de corrente</h3><p>Ajuste os resistores virtuais. Os LEDs do modelo têm queda de 2 V. A luz é ilustrativa.</p><div class="readout">${['3,3','5'].map((v,i)=>`<div class="labline"><label class="pair" for="r${i}"><i class="lamp" id="light${i}"></i><span>${v} V</span><span id="ohm${i}"></span><b id="amp${i}"></b></label><input aria-label="Resistência na linha de ${v} volts, em ohms" id="r${i}" type="range" min="${i?150:100}" max="1000" step="10" value="${state['r'+i]||(i?300:130)}" data-field="r${i}"></div>`).join('')}</div>
+ <div class="presets"><button id="equalR">Mesmo resistor</button><button id="equalI">Mesma corrente</button></div><p id="compare" aria-live="polite"></p><p>Se a corrente for a mesma, por que os resistores precisam ser diferentes?</p></section>`;
+ case 'charge':return `<div class="panel">${note('charge','O que indicam as luzes de cada módulo?')}<p>Se o kit ainda não foi validado para carga, explique pela foto onde entraria o cabo.</p></div>`;
+ case 'route':return `<section class="panel"><h3>Por onde passa a energia?</h3><div class="presets"><button id="use">Console em uso</button><button id="charge">Recarga</button></div><div id="route" class="routes" aria-live="polite"></div>${note('explain','Descreva os dois caminhos com suas palavras.')}</section>`;
+ case 'finish':return `<section class="panel"><h3>Minha conferência</h3>${checks(end,'e')}<p id="summary" role="status"></p><div class="presets" style="margin-top:13px"><button data-step="12">Rever o teste</button><button id="notes">Baixar registros</button></div></section>`;
+ default:return ''
+ }
+}
+function update(){
+ if(cur<0)return;
+ const k=pages[cur].extra;
+ if(k==='preflight')$('#ready').textContent=approved()?'Conferência registrada. Faça o teste com o responsável.':'Enquanto houver itens pendentes, mantenha a placa sem alimentação.';
+ if(k==='observe'){
+ $('#prediction').textContent=state.predict?'Sua previsão — '+state.predict:'';
+ $('#response').textContent=state.result==='rev'?'Pare em OFF. Revise o borne e os conversores com o responsável.':state.result==='ok'?'Resultado esperado para as duas linhas. O brilho não mede a tensão.':'Você pode continuar a exploração virtual sem energizar o kit.'}
+ if(k==='finish')$('#summary').textContent=complete()?'Bloco 1 concluído. A próxima montagem é a do ESP32.':'O teste físico continua pendente até que você confira a montagem e registre o resultado dos dois indicadores.';
+ if(k==='lab'){
+ const amps=[3.3,5].map((v,i)=>{
+ let r=Number($('#r'+i).value),m=(v-2)*1000/r;
+ $('#ohm'+i).textContent=r+' Ω';$('#amp'+i).textContent=m.toFixed(1).replace('.',',')+' mA';
+ let el=$('#light'+i);el.style.opacity=Math.min(1,.15+m/16);el.style.boxShadow='0 0 '+m*1.5+'px #ffb000';return m});
+ $('#compare').textContent=Math.abs(amps[0]-amps[1])<.05?'As correntes são praticamente iguais. Compare agora os resistores.':'A corrente é maior na linha de '+(amps[0]>amps[1]?'3,3':'5')+' V. Experimente aumentar a resistência dessa linha.'}
+}
+function route(charging){
+ $('#use').setAttribute('aria-pressed',String(!charging));$('#charge').setAttribute('aria-pressed',String(charging));
+ $('#route').innerHTML=(charging?['USB-C','TP4056','Bateria']:['Bateria','Chave ON','Conversores','Circuitos']).map(t=>'<span>'+t+'</span>').join(' → ')
+}
+function download(){
+ const lines=['Hands on Lab · V1C · Energia',complete()?'Teste concluído':'Revisão pendente',...groups.map((s,j)=>(state['g'+j]?'[x] ':'[ ] ')+s),...['Previsão','Observações','Recarga','Caminhos da energia'].map((t,j)=>t+' — '+(state[['predict','observed','charge','explain'][j]]||'Sem registro')), 'Resultado — '+({ok:'Dois indicadores OK',rev:'Revisar',skip:'Não realizado'}[state.result]||'Sem registro')];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='Energia-V1C-anotacoes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function render(){
+ const p=pages[cur];$('footer').hidden=!p;
+ if(!p){$('#content').innerHTML=cover();return}
+ let blocked=p.extra==='observe'&&!approved();
+ let intro=blocked?'<div class="safety"><strong>Teste físico pendente</strong><br>Não ligue o console. Volte ao passo 13 para a conferência ou prossiga apenas com o simulador.<br><button class="outline" data-step="12">Conferir a montagem</button></div>':p.acao;
+ let warn=p.extra==='observe'?'<p class="safety">Em caso de aquecimento anormal, cheiro ou inchaço, interrompa a atividade e avise o responsável. Não toque na bateria quente ou danificada.</p>':p.extra==='charge'?'<p class="safety">Use somente o conjunto validado, com a chave em OFF e a fonte indicada para o kit. Mantenha a recarga sob supervisão.</p>':'';
+ $('#content').innerHTML=`<div class="pair where"><span class="kicker">01 · Energia &nbsp; / &nbsp; ${p.fase}</span><span class="small">Passo ${num(cur+1)} de ${pages.length}</span></div>
+ <div class="track" aria-hidden="true">${pages.map((_,i)=>'<i class="'+(i<=cur?'filled':'')+'"></i>').join('')}</div>
+ <h1>${p.titulo}</h1><div class="grid"><figure class="photo"><button class="shot" id="photo" aria-label="Ampliar foto do passo ${cur+1}">${shot(p)}</button>
+ <figcaption class="caption">${p.legenda.split(/\s{3,}/).map(l=>`<span class="pin"><b>${l[0]}</b>${l.slice(1).trim()}</span>`).join('')}</figcaption>
+ <div class="tools"><button id="enlarge">⊕ Ampliar foto</button><button id="toggle">Ocultar marcas</button></div></figure>
+ <section class="instruction">${blocked?intro:'<p>'+intro+'</p>'}${warn}
+ ${p.extra==='preflight'||p.extra==='lab'?extra(p.extra):''}
+ <div class="explain"><h2 class="tag">Entenda</h2><p>${p.porque}</p></div>
+ <div class="check"><strong>${p.extra==='lab'?'Compare':'Confira'}</strong>${p.check}</div>
+ ${['preflight','lab'].includes(p.extra)?'':extra(p.extra)}</section></div>`;
+ $('#next').textContent=cur===pages.length-1?'Voltar à abertura':cur===12&&!approved()?'Ver sem ligar →':'Avançar →';
+ $('#photo').onclick=$('#enlarge').onclick=()=>{scale=1;$('#detail').innerHTML='<div class="shot">'+shot(p)+'</div>';$('#zTitle').textContent='Passo '+num(cur+1);$('#overlay').textContent=marked?'Ocultar marcas':'Mostrar marcas';$('#zoom').showModal();zoom(1.5)};
+ $('#toggle').onclick=()=>{marked=!marked;$('#photo svg').style.display=marked?'block':'none';$('#toggle').textContent=marked?'Ocultar marcas':'Mostrar marcas'};
+ $$('[data-field]').forEach(el=>{
+ const k=el.dataset.field;if(el.tagName==='TEXTAREA')el.value=state[k]||'';
+ if(blocked&&el.value==='ok')el.disabled=true;
+ el.oninput=()=>{state[k]=el.type==='checkbox'?el.checked:el.value;
+ if(k[0]==='g'&&!approved()){delete state.result;state.e1=false}
+ if(k==='result'&&el.value!=='ok')state.e1=false;
+ if(cur===12)$('#next').textContent=approved()?'Avançar →':'Ver sem ligar →';
+ update();save()}
+ });
+ if(p.extra==='lab'){
+ const setR=(a,b)=>{state.r0=$('#r0').value=a;state.r1=$('#r1').value=b;save();update()};
+ $('#equalR').onclick=()=>setR(300,300);$('#equalI').onclick=()=>setR(130,300)}
+ if(p.extra==='route'){$('#use').onclick=()=>route(false);$('#charge').onclick=()=>route(true);route(false)}
+ if(p.extra==='finish'){$('#notes').onclick=download;$('#content').insertAdjacentHTML('beforeend','<div class="journey-links"><a href="../index.html">← Índice</a><a href="../processador/index.html">Próximo · Processador →</a></div>')}
+ update()
+}
+function zoom(v){
+ const box=$('#detail');scale=Math.max(1,Math.min(4,v));
+ $('#detail .shot').style.width=scale*100+'%';$('#scale').textContent=Math.round(scale*100)+'%';
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+ $('#less').disabled=scale===1;$('#more').disabled=scale===4
+}
+$('#less').onclick=()=>zoom(scale-.5);$('#more').onclick=()=>zoom(scale+.5);$('#scale').onclick=()=>zoom(1);
+$('#overlay').onclick=()=>{let el=$('#detail svg'),show=el.style.display==='none';el.style.display=show?'block':'none';$('#overlay').textContent=show?'Ocultar marcas':'Mostrar marcas'};
+$('#home').onclick=()=>go(-1);
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur===pages.length-1?-1:cur+1);
+$('#menu').onclick=()=>{$('#list').innerHTML=pages.map((p,i)=>`<button data-step="${i}" ${cur===i?'aria-current="step"':''}><span>${num(i+1)}</span>${p.titulo}</button>`).join('');$('#index').showModal()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-step'))go(Number(b.dataset.step));if(b.hasAttribute('data-close'))b.closest('dialog').close()});
+function start(){if(['#retomada','#bancada'].includes(location.hash)){
+    if(!document.querySelector('#content').children.length)render();
+    requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView());return}const m=location.hash.match(/^#passo-(\d+)$/);go(m&&pages[Number(m[1])-1]?Number(m[1])-1:-1)}
+window.addEventListener('hashchange',start);start()
+
+</script><div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Roteiros de observação</strong><p>Compare o roteiro da V1B com a montagem. As observações de energia são feitas na placa, sem transferência USB.</p><div><a class="lab-link" href="../bancada.html?de=1-bancada#bloco-1-atividade-1">1.1 · A chave</a><a class="lab-link" href="../bancada.html?de=1-bancada#bloco-1-atividade-2">1.2 · Brilho dos indicadores</a><a class="lab-link" href="../bancada.html?de=1-bancada#bloco-1-atividade-3">1.3 · Recarga</a><a class="lab-link" href="../bancada.html?de=1-bancada#bloco-1-atividade-4">1.4 · Caminho da energia</a></div></div><section id="retomada" style="max-width:520px;padding:24px 18px;margin:auto"><h2>1.5 • Rota da energia</h2><p>Atividade opcional após o Bloco 4, se disponível no seu kit.</p><img alt="1.5 • Rota da energia" style="width:100%;image-rendering:pixelated" src="fotos/retomada.png"><p>A tela ilustra o caminho da energia. As tensões são indicações do modelo.</p><p>Use as setas para percorrer cinco etapas. Vá até a chave e, antes de apertar A, preveja o que acontecerá com as duas saídas. Aperte A e acompanhe os caminhos que deixam de conduzir.</p><p>ENTENDA</p><p>A tecla A abre e fecha uma chave virtual. A bateria continua no desenho e a tela real permanece ligada. Os dois reguladores da montagem fornecem 3,3 V e 5 V. A tela não mede essas duas saídas.</p><p>DESAFIO</p><p>Feche a chave virtual e avance até a placa. Explique por que os dois caminhos voltam a aparecer juntos.</p><a href="../index.html">Voltar ao índice</a></section><div class="journey-links"><a href="../index.html">← Índice</a><a href="../processador/index.html">Próximo · Processador →</a></div></body></html>

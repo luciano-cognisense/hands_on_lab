@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3">
+<title>Hands on Lab • Processador V1C</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#f8f7f3;color:#1b1930;font:16px/1.58 system-ui,sans-serif}
+nav{background:white;position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,32px);padding:13px 3%;border-bottom:1px solid #dce3eb;z-index:5;font-weight:700;font-size:14px}
+nav a{color:#185bbe;text-decoration:none;padding:6px 0}nav a:first-child{font-size:19px;color:#1b1930;letter-spacing:-1px}nav b{color:#6544c8}
+main{width:min(92%,1040px);margin:auto}article,header{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4%;padding:42px 0;border-bottom:1px solid #ccd7e2}
+header{align-items:center}img,video{width:100%;height:auto;border-radius:14px;display:block}header img{max-width:385px;justify-self:center}
+h1,h2,h3,p,figure{margin:0 0 16px}h1,h2,h3{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(33px,5.1vw,57px)}h2{font-size:clamp(24px,3vw,32px)}
+small,.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.085em;font-size:12px;color:#1553aa}figcaption{font-size:14px;color:#474d65;white-space:pre-wrap;font-weight:560;margin-top:10px}
+article figure{position:sticky;top:92px}.check{padding:16px 19px;border-radius:13px;background:#e3efff}.check small{display:block;margin-bottom:5px}
+button,input{font:inherit;min-height:44px;border:1px solid #bdcee4;border-radius:10px;padding:8px 10px;cursor:pointer}button{background:white;color:#134b96;font-size:14px;font-weight:bold}button:hover{background:#dceaff}.primary{background:#175bbd;color:white}.primary:hover{background:#10458f}
+#sim{background:white;padding:clamp(16px,4vw,35px);border:1px solid #cee1f6;border-radius:18px;margin:24px 0 36px}
+.lamp{background:#121e34;color:white;border-radius:16px;padding:25px 18px;text-align:center;min-height:240px}
+#led{display:block;width:56px;height:56px;border-radius:50%;background:#334c69;margin:14px auto 27px;outline:6px solid #263f59}
+#track{height:24px;position:relative;background:#354762;margin:18px auto;border-radius:5px}
+#cursor{position:absolute;width:2px;height:34px;top:-5px;background:#ffdc71;left:0}
+#fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label{font-size:13px;font-weight:700;flex:1}input{display:block;width:100%;min-width:80px;background:white;color:#1b1930}input[type=color]{padding:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#measure{font-weight:700;color:#114e99;font-size:15px}
+details{margin:18px 0}summary{font-weight:bold;cursor:pointer;color:#175bbd}video{max-width:400px;margin:16px auto}footer{margin:28px 0 44px;font-size:14px}
+@media(max-width:740px){nav{font-size:12px}nav a:first-child{font-size:16px}article,header{display:flex;flex-direction:column;gap:12px;padding:26px 0}article figure{position:static}header img{width:min(74%,315px);align-self:center}article figure,article>div{width:100%}#sim figure{margin-bottom:4px}#fields{gap:6px}}
+@media(max-width:375px){nav{gap:8px}nav a:first-child{font-size:14px}label{font-size:12px}input{min-width:66px}}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head><body id="top">
+<nav><a href="../index.html">Índice</a><a href="#p1">Montar</a><a href="#p10">Reiniciar</a><a href="#sim">Blink</a></nav>
+<main><header><div><p class="eyebrow">V1C • Bloco 02</p><h1>Processador</h1><h2>Como um programa faz uma luz piscar?</h2><p>Encaixe o ESP32-S3 e aprenda a controlar o ritmo do LED RGB. Comece com a chave em OFF, sem bateria, sem USB e sem display.</p><p class="check">As fotos e a simulação permitem fazer as atividades mesmo sem o firmware didático instalado. A capa é ilustrativa, retocada com IA.</p></div><img src="fotos/capa.jpg" alt="Placa de desenvolvimento ESP32-S3"></header>
+<article id="p1"><figure><img loading="lazy" src="fotos/etapa-1.jpg" width="1194" height="744" alt="Conheça o ESP32-S3"><figcaption>1  Portas USB-C      2  Módulo ESP32-S3      3  LED RGB</figcaption></figure>
+ <div><p class="eyebrow">Descobrir • Passo 01 de 15</p><h2>Conheça o ESP32-S3</h2>
+ <p>Segure a placa preta pelas bordas. Encontre as duas portas USB-C, a cobertura metálica do módulo e o pequeno quadrado branco marcado RGB. Ele será a nossa primeira saída programável.</p><small>Entenda</small><p>Dentro do módulo há um microcontrolador. Ele executa uma sequência de instruções chamada programa. No console, essas instruções podem ler botões, acender uma luz ou produzir som.</p>
+ <div class="check"><small>Antes de montar</small>Aponte o LED que você espera controlar pelo programa. O que ele poderia fazer que os indicadores de alimentação do Bloco 1 não fazem?</div></div></article>
+<article id="p2"><figure><img loading="lazy" src="fotos/etapa-2.jpg" width="1194" height="744" alt="Prepare a placa sem energia"><figcaption>1  Chave em OFF      2  Suporte vazio, sem a bateria</figcaption></figure>
+ <div><p class="eyebrow">Montar • Passo 02 de 15</p><h2>Prepare a placa sem energia</h2>
+ <p>Mantenha a chave em OFF e retire os cabos USB. Peça ao responsável que retire a bateria do suporte. Deixe o display separado durante todo o bloco. Apoie a placa principal de forma estável, sem pressionar os botões.</p><small>Entenda</small><p>Ao encaixar um módulo, um pino pode tocar o contato errado por um instante. Sem alimentação, você pode corrigir o alinhamento antes de fazer o teste.</p>
+ <div class="check"><small>Confira</small>Os detalhes acima vêm de duas etapas do Bloco 1. Mantenha os módulos de energia já instalados. Não é preciso soltar o suporte.</div></div></article>
+<article id="p3"><figure><img loading="lazy" src="fotos/etapa-3.jpg" width="1194" height="744" alt="Encontre as duas fileiras"><figcaption>1  Fileira junto ao suporte      2  Fileira junto à borda</figcaption></figure>
+ <div><p class="eyebrow">Montar • Passo 03 de 15</p><h2>Encontre as duas fileiras</h2>
+ <p>Com o verso da placa verde para cima, deixe a chave à direita. Procure a inscrição ESP32-S3 abaixo do suporte da bateria. Há duas barras pretas compridas, uma de cada lado da inscrição.</p><small>Entenda</small><p>Cada abertura recebe um pino. Alguns levam alimentação, outros transportam sinais. Se uma fileira avançar apenas uma posição, várias conexões podem ficar erradas ao mesmo tempo.</p>
+ <div class="check"><small>Confira</small>Localize o primeiro e o último furo de cada barra. Na foto, a placa ainda está sem os outros módulos para facilitar a identificação.</div></div></article>
+<article id="p4"><figure><img loading="lazy" src="fotos/etapa-4.jpg" width="1194" height="744" alt="Oriente as duas portas USB"><figcaption>1  USB-C à esquerda      2  Antena na extremidade direita</figcaption></figure>
+ <div><p class="eyebrow">Montar • Passo 04 de 15</p><h2>Oriente as duas portas USB</h2>
+ <p>Segure o ESP32-S3 acima dos encaixes, com os componentes voltados para você. As duas portas USB-C devem apontar para fora, na borda esquerda da placa verde. A antena preta fica do outro lado.</p><small>Entenda</small><p>As fileiras são parecidas nas duas extremidades. Por isso usamos as portas USB e a antena como referências antes de baixar o módulo.</p>
+ <div class="check"><small>Confira</small>Ainda sem pressionar, confira se as portas ficarão acessíveis pela lateral e se a antena aponta para o interior da placa. O suporte deve continuar vazio.</div></div></article>
+<article id="p5"><figure><img loading="lazy" src="fotos/etapa-5.jpg" width="1194" height="744" alt="Alinhe antes de pressionar"><figcaption>Esquema de detalhe • os pontos representam as pontas dos pinos.</figcaption></figure>
+ <div><p class="eyebrow">Montar • Passo 05 de 15</p><h2>Alinhe antes de pressionar</h2>
+ <p>Olhe as duas fileiras de cima e depois de lado. Veja se o primeiro e o último pino de cada uma coincidem com as aberturas das barras. Verifique as quatro pontas do conjunto.</p><small>Entenda</small><p>Um pino pode passar por fora da barra enquanto os outros começam a entrar. O módulo fica inclinado e a resistência aumenta. Forçar o encaixe pode dobrar esse pino.</p>
+ <div class="check"><small>Pare se houver resistência</small>Se sobrar um furo em uma ponta ou aparecer um pino para fora, levante o módulo por igual e alinhe novamente. Peça ajuda se vir um pino torto.</div></div></article>
+<article id="p6"><figure><img loading="lazy" src="fotos/etapa-6.jpg" width="1194" height="744" alt="Encaixe aos poucos"><figcaption>1  Fileira superior      2  Fileira inferior</figcaption></figure>
+ <div><p class="eyebrow">Montar • Passo 06 de 15</p><h2>Encaixe aos poucos</h2>
+ <p>Apoie a placa verde. Pressione levemente as bordas rígidas da placa preta, perto das duas fileiras. Alterne as extremidades em pequenos movimentos, mantendo o módulo nivelado.</p><small>Entenda</small><p>A força distribuída ajuda as fileiras a entrar juntas. Evite pressionar o LED, os botões, as portas USB e os pequenos componentes. A foto mostra a posição final vista de cima.</p>
+ <div class="check"><small>Confira</small>Visto de lado, o módulo deve ficar paralelo à placa verde. Procure pinos fora das barras e compare a altura nas duas extremidades.</div></div></article>
+<article id="p7"><figure><img loading="lazy" src="fotos/etapa-7.jpg" width="1194" height="744" alt="Qual luz vai mudar?"><figcaption>1  LED RGB programável      2  Pequenos indicadores do módulo</figcaption></figure>
+ <div><p class="eyebrow">Prever • Passo 07 de 15</p><h2>Qual luz vai mudar?</h2>
+ <p>O quadrado branco pode emitir luz vermelha, verde e azul em diferentes intensidades. Imagine que o programa ordene “acenda, espere, apague, espere”. Qual luz deve mudar? Qual pode continuar acesa?</p><small>Entenda</small><p>O programa envia comandos ao LED RGB. Outros indicadores podem permanecer acesos enquanto ele apaga. Uma luz fixa, sozinha, não identifica qual programa está em execução.</p>
+ <div class="check"><small>Faça uma previsão</small>Antes de virar a página, anote sua previsão para o quadrado branco e para o pequeno ponto vermelho.</div></div></article>
+<article id="p8"><figure><img loading="lazy" src="fotos/etapa-8.jpg" width="1194" height="744" alt="2.1  •  Observe a partida"><figcaption>Duas fotos da bancada • observe a mesma região em cada uma.</figcaption></figure>
+ <div><p class="eyebrow">Experimentar • Passo 08 de 15</p><h2>2.1  •  Observe a partida</h2>
+ <p>Compare as imagens. O ponto vermelho aparece nas duas. O quadrado RGB está apagado em A e aceso em B. A câmera pode registrar o centro da luz como branco, mesmo quando há cor ao redor.</p><small>Entenda</small><p>Para observar no kit, o responsável deve conferir a montagem e confirmar que o programa didático (firmware) foi testado e instalado nesta placa. Só então, com a chave em OFF, ele pode instalar a bateria do kit. Passe para ON e observe.</p>
+ <div class="check"><small>Teste na bancada</small>Sem essa confirmação, use as fotos e a simulação. Não conecte USB nem instale firmware neste bloco. Um console com o programa de jogos pode apresentar outra sequência.</div><a class="lab-link" href="../bancada.html?de=2-p8#bloco-2-atividade-1">Bancada USB · 2.1 →</a></div></article>
+<article id="p9"><figure><img loading="lazy" src="fotos/etapa-9.jpg" width="1194" height="744" alt="Conte os três pulsos"><figcaption>Modelo do firmware didático 0.4.0 • cada faixa colorida indica luz acesa.</figcaption></figure>
+ <div><p class="eyebrow">Observar • Passo 09 de 15</p><h2>Conte os três pulsos</h2>
+ <p>Ao iniciar, o programa didático gera três pulsos curtos. Em cada um, o RGB acende por 150 milissegundos e apaga por outros 150. Depois começa o Blink, a sequência que se repete.</p><small>Entenda</small><p>Um segundo tem 1.000 milissegundos (ms). Os três pulsos, com suas pausas, ocupam 3 × (150 + 150) = 900 ms. Esse tempo começa no primeiro pulso e exclui o tempo de inicialização da placa.</p>
+ <div class="check"><small>Compare com a simulação</small>Procure o momento em que o ritmo muda. Com a configuração inicial, o LED fica 500 ms aceso e 500 ms apagado. As fotos anteriores, sozinhas, não permitem medir esses tempos.</div></div></article>
+<article id="p10"><figure><img loading="lazy" src="fotos/etapa-10.jpg" width="1194" height="744" alt="2.2  •  Reinicie com RST"><figcaption>1  RST reinicia o programa      2  BOOT fica solto</figcaption></figure>
+ <div><p class="eyebrow">Experimentar • Passo 10 de 15</p><h2>2.2  •  Reinicie com RST</h2>
+ <p>A foto foi girada para facilitar a leitura. No kit, localize RST pela inscrição. Com o teste autorizado e a placa ligada, pressione e solte RST uma vez. Deixe BOOT solto. Sem o kit, volte ao início da demonstração.</p><small>Entenda</small><p>RST vem de reset. O microcontrolador começa novamente a executar o programa. A alimentação pode continuar presente, por isso os indicadores das linhas de tensão podem permanecer acesos.</p>
+ <div class="check"><small>O que observar</small>No protótipo didático, os três pulsos voltam antes do Blink. Se a sequência for diferente, confirme a versão do programa com o responsável antes de investigar a montagem.</div><a class="lab-link" href="../bancada.html?de=2-p10#bloco-2-atividade-2">Bancada USB · 2.2 →</a></div></article>
+<article id="p11"><figure><img loading="lazy" src="fotos/etapa-11.jpg" width="1194" height="744" alt="O que fica depois do reset?"><figcaption>Exemplo de reinício com uma configuração já salva no console.</figcaption></figure>
+ <div><p class="eyebrow">Explicar • Passo 11 de 15</p><h2>O que fica depois do reset?</h2>
+ <p>Imagine que o LED esteja no meio de uma pausa quando você pressiona RST. Ele deve completar a pausa ou começar novamente pelos três pulsos?</p><small>Entenda</small><p>O ponto da execução se perde no reinício. O programa permanece na memória flash. No protótipo, uma área dessa memória, chamada NVS, guarda a cor e os tempos quando o salvamento é confirmado.</p>
+ <div class="check"><small>Resposta</small>O programa recomeça pelos três pulsos e depois usa os tempos salvos. Se nunca houve um salvamento válido, usa 500 ms aceso e 500 ms apagado.</div></div></article>
+<article id="p12"><figure><img loading="lazy" src="fotos/etapa-12.jpg" width="1194" height="744" alt="2.3  •  Crie o seu Blink"><figcaption>Os três exemplos mostram o mesmo intervalo de dois segundos.</figcaption></figure>
+ <div><p class="eyebrow">Explorar • Passo 12 de 15</p><h2>2.3  •  Crie o seu Blink</h2>
+ <p>Escolha uma cor e um padrão. Em A, a luz passa metade do tempo acesa. Em B, há um clarão curto e uma pausa longa. Em C, a luz fica acesa por mais tempo. Qual padrão pisca mais vezes em dois segundos?</p><small>Entenda</small><p>Um ciclo inclui o tempo aceso e o tempo apagado. Nos três exemplos, a soma é 1.000 ms. O ritmo é de um ciclo por segundo, ou 1 hertz (Hz). O que varia é a fração do ciclo com luz.</p>
+ <div class="check"><small>Experimente sem a placa</small>Tente reproduzir B com o dedo. Toque a mesa por 200 ms, levante o dedo por 800 ms e repita. O que você mudaria para obter C?</div><a class="lab-link" href="../bancada.html?de=2-p12#bloco-2-atividade-3">Bancada USB · 2.3 →</a></div></article>
+<div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Bancada do console</strong><p>O Blink usa o LED RGB. Na V1B, use o modo de LED somente sem o display conectado.</p><div><a class="lab-link" href="../bancada.html?de=2-bancada#bloco-2-atividade-1">2.1 · Iniciar</a><a class="lab-link" href="../bancada.html?de=2-bancada#bloco-2-atividade-2">2.2 · Reiniciar</a><a class="lab-link" href="../bancada.html?de=2-bancada#bloco-2-atividade-3">2.3 · Blink</a></div></div><article id="sim"><figure><div class="lamp"><span id="led"></span><strong id="state">Prévia parada</strong><div id="track"><i id="cursor"></i></div><div id="legend">Um ciclo de Blink</div></div>
+<figcaption>O marcador percorre um ciclo. A faixa colorida indica o tempo aceso.</figcaption>
+<details><summary>Assistir à demonstração de 31 s</summary><video controls playsinline preload="none" src="Blink.mp4" aria-label="Demonstração visual do reset e dos padrões do Blink"></video></details></figure>
+<div><p class="eyebrow">2.3 • Simulação local</p><h2>Teste o seu ritmo</h2><p>Escolha a cor e os tempos de 100 a 5.000 ms. A simulação fica neste navegador e não altera o console.</p>
+<noscript>O simulador precisa de JavaScript. Abra o vídeo acima ou continue pelo roteiro.</noscript>
+<form id="form"><div id="fields"><label>Cor<input id="color" type="color" value="#26c8af"></label><label>Aceso (ms)<input type="number" inputmode="numeric" id="on" min="100" max="5000" value="500" required></label><label>Apagado (ms)<input type="number" inputmode="numeric" id="off" min="100" max="5000" value="500" required></label></div>
+<div class="controls"><button type="button" data-pair="500,500">A • Igual</button><button type="button" data-pair="200,800">B • Curto</button><button type="button" data-pair="800,200">C • Longo</button><button type="button" data-pair="250,250">2 Hz</button></div>
+<p id="measure" aria-live="polite"></p>
+<div class="controls"><button type="submit" class="primary">Testar Blink</button><button id="rst" type="button">Reiniciar (RST)</button><button type="button" id="stop">Parar</button></div></form>
+<p>Com RST, a prévia volta aos três pulsos de partida e repete o ritmo escolhido. Para observar sem luz intermitente, use apenas o gráfico e os cálculos.</p></div></article>
+<article id="p13"><figure><img loading="lazy" src="fotos/etapa-13.jpg" width="1194" height="744" alt="Mude a velocidade"><figcaption>Comparação em 2 s • as duas sequências ficam acesas metade do tempo.</figcaption></figure>
+ <div><p class="eyebrow">Explorar • Passo 13 de 15</p><h2>Mude a velocidade</h2>
+ <p>Compare o padrão de 500 ms aceso e 500 ms apagado com outro de 250 ms aceso e 250 ms apagado. Conte quantas vezes o LED acende em cada linha.</p><small>Entenda</small><p>A primeira sequência completa dois ciclos em dois segundos. A segunda completa quatro. Reduzir os dois tempos pela metade dobra a frequência de 1 para 2 Hz.</p>
+ <div class="check"><small>Seu desafio</small>Crie uma sequência de 2 Hz com uma pausa maior que o tempo aceso. A soma deve ser 500 ms. Escolha tempos entre 100 e 5.000 ms para cada estado.</div></div></article>
+<article id="p14"><figure><img loading="lazy" src="fotos/etapa-14.jpg" width="1194" height="744" alt="Escreva o seu programa"><figcaption>Use papel ou <a href="#sim">volte ao simulador</a> para testar sua ideia.</figcaption></figure>
+ <div><p class="eyebrow">Explorar • Passo 14 de 15</p><h2>Escreva o seu programa</h2>
+ <p>Defina uma cor e dois tempos. Descreva a ordem das ações a outra pessoa. Ela deve conseguir reproduzir seu padrão usando apenas as instruções que você deu.</p><small>Entenda</small><p>Um algoritmo é uma sequência de instruções para realizar uma tarefa. Aqui, a ordem é sempre a mesma. A cor e a duração de cada estado são parâmetros que você pode alterar.</p>
+ <div class="check"><small>Uma solução possível</small>Uma solução para o desafio anterior é 100 ms aceso e 400 ms apagado. O ciclo dura 500 ms e a luz fica acesa em um quinto do tempo. Que outro par funciona?</div></div></article>
+<article id="p15"><figure><img loading="lazy" src="fotos/etapa-15.jpg" width="1194" height="744" alt="Pronto para os controles?"><figcaption>1  RGB      2  RST      3  Módulo ESP32-S3</figcaption></figure>
+ <div><p class="eyebrow">Concluir • Passo 15 de 15</p><h2>Pronto para os controles?</h2>
+ <p>Aponte o LED RGB e o botão RST. Explique como distinguir os pulsos de partida do ciclo que se repete. Depois, diga como faria o RGB piscar mais rápido sem trocar nenhuma peça.</p><small>Entenda</small><p>Até aqui, o programa decidiu quando a luz deveria mudar. No próximo bloco, o ESP32 vai ler uma entrada, o botão pressionado, para decidir qual resposta mostrar.</p>
+ <div class="check"><small>Antes do Bloco 3</small>Registre separadamente a montagem, a simulação e o teste físico. Se fez apenas a simulação, deixe o teste físico pendente. Volte para OFF e peça ao responsável que retire a bateria antes da próxima montagem.</div></div></article>
+<div class="journey-links"><a href="../energia/index.html">← Energia</a><a href="../controles/index.html">Próximo · Controles →</a></div><footer><a href="#top">Voltar à abertura</a> · Hands on Lab V1C · Bloco 2</footer></main>
+<script>
+const byId=id=>document.getElementById(id);
+const rgb=byId("color"),on=byId("on"),off=byId("off"),lamp=byId("led");
+let frame=0;
+function signal(t,a,b,boot){
+ const startup=boot&&t<900;
+ const period=startup?300:a+b;
+ const tick=(startup?t:t-(boot?900:0))%period;
+ return {startup,lit:tick<(startup?150:a),progress:tick/period};
+}
+function read(){
+ const a=Number(on.value),b=Number(off.value);
+ if(![a,b].every(n=>Number.isInteger(n)&&n>=100&&n<=5000))return null;
+ return {a,b,period:a+b,duty:a/(a+b),color:rgb.value};
+}
+function stop(){
+ cancelAnimationFrame(frame);frame=0;
+ lamp.style.background="#334c69";lamp.style.boxShadow="none";
+ byId("state").textContent="Prévia parada";byId("cursor").style.left="0%";
+ byId("legend").textContent="Um ciclo de Blink";
+}
+function calculate(){
+ stop();
+ const v=read();
+ const status=byId("measure");
+ if(!v){
+  status.textContent="Escolha tempos inteiros entre 100 e 5.000 ms.";
+  byId("track").style.background="#354762";return null;
+ }
+ const percent=100*v.duty;
+ const fmt=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:2});
+ status.textContent=v.period+" ms por ciclo · "+fmt(1000/v.period)+" Hz · "+fmt(percent)+"% aceso";
+ byId("track").style.background="linear-gradient(to right,"+v.color+" "+percent+"%,#354762 "+percent+"%)";
+ return v;
+}
+function play(boot){
+ const v=calculate();if(!v)return;
+ const start=performance.now();
+ function draw(now){
+  const t=now-start,s=signal(t,v.a,v.b,boot);
+  const colored=s.lit&&(s.startup||v.period>=334);
+  lamp.style.background=colored?v.color:"#334c69";lamp.style.boxShadow=colored?"0 0 24px "+v.color:"none";
+  byId("cursor").style.left=100*s.progress+"%";
+  byId("state").textContent=s.startup?"Pulso "+(1+Math.floor(t/300))+" de 3":v.period<334?"Somente gráfico acima de 3 Hz":s.lit?"Aceso":"Apagado";
+  byId("legend").textContent=s.startup?"Partida • 150 + 150 ms":"Um ciclo de Blink";
+  const p=s.startup?50:100*v.duty;
+  byId("track").style.background="linear-gradient(to right,"+v.color+" "+p+"%,#354762 "+p+"%)";
+  frame=requestAnimationFrame(draw);
+ }
+ draw(start);
+}
+byId("form").onsubmit=e=>{e.preventDefault();play(false)};
+byId("rst").onclick=()=>play(true);
+byId("stop").onclick=calculate;
+for(const field of [rgb,on,off])field.oninput=calculate;
+for(const button of document.querySelectorAll("[data-pair]"))button.onclick=()=>{
+ [on.value,off.value]=button.dataset.pair.split(",");calculate()
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)calculate()});
+calculate();
+
+</script><section id="retomada" style="max-width:520px;padding:24px 18px;margin:auto"><h2>2.4 • Dentro do ESP32</h2><p>Atividade opcional após o Bloco 4, se disponível no seu kit.</p><img alt="2.4 • Dentro do ESP32" style="width:100%;image-rendering:pixelated" src="fotos/retomada.png"><p>Prévia do código • frequência e memória usam valores de exemplo.</p><p>Acompanhe o LED desenhado na tela e o gráfico dos últimos seis segundos. Pressione A para simular o reinício do programa. O que reaparece antes do ritmo regular?</p><p>ENTENDA</p><p>A linha sobe quando a luz acende e desce quando apaga. Os três pulsos curtos marcam a partida. No exemplo, 500 ms aceso e 500 ms apagado formam um ciclo de um segundo.</p><p>DESAFIO</p><p>Espere mais de três segundos depois de apertar A. Compare o ritmo com o Blink do Bloco 2. O que mudou no gráfico durante o reinício?</p><a href="../index.html">Voltar ao índice</a></section></body></html>

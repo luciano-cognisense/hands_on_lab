@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3">
+<title>Hands on Lab • Armazenamento V1C</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:#f8f7f3;color:#1b1930;font:16px/1.58 system-ui,sans-serif}
+nav{background:white;position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,32px);padding:13px 3%;border-bottom:1px solid #dce3eb;z-index:5;font-weight:700;font-size:14px}
+nav a{color:#9e215b;text-decoration:none;padding:6px 0}nav a:first-child{font-size:19px;color:#1b1930;letter-spacing:-1px}nav b{color:#6544c8}
+main{width:min(92%,1040px);margin:auto}article,header{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4%;padding:42px 0;border-bottom:1px solid #ccd7e2}
+header{align-items:center}img,video{width:100%;height:auto;border-radius:14px;display:block}header img{max-width:385px;justify-self:center}
+h1,h2,h3,p,figure{margin:0 0 16px}h1,h2,h3{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(33px,5.1vw,57px)}h2{font-size:clamp(24px,3vw,32px)}
+small,.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.085em;font-size:12px;color:#1553aa}figcaption{font-size:14px;color:#474d65;white-space:pre-wrap;font-weight:560;margin-top:10px}
+article figure{position:sticky;top:92px}.check{padding:16px 19px;border-radius:13px;background:#fbe3ee}.check small{display:block;margin-bottom:5px}
+button,input{font:inherit;min-height:44px;border:1px solid #bdcee4;border-radius:10px;padding:8px 10px;cursor:pointer}button{background:white;color:#134b96;font-size:14px;font-weight:bold}button:hover{background:#dceaff}.primary{background:#175bbd;color:white}.primary:hover{background:#10458f}
+#sim{background:white;padding:clamp(16px,4vw,35px);border:1px solid #cee1f6;border-radius:18px;margin:24px 0 36px}
+.lamp{background:#121e34;color:white;border-radius:16px;padding:25px 18px;text-align:center;min-height:240px}
+#led{display:block;width:56px;height:56px;border-radius:50%;background:#334c69;margin:14px auto 27px;outline:6px solid #263f59}
+#track{height:24px;position:relative;background:#354762;margin:18px auto;border-radius:5px}
+#cursor{position:absolute;width:2px;height:34px;top:-5px;background:#ffdc71;left:0}
+#fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label{font-size:13px;font-weight:700;flex:1}input{display:block;width:100%;min-width:80px;background:white;color:#1b1930}input[type=color]{padding:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#measure{font-weight:700;color:#114e99;font-size:15px}
+details{margin:18px 0}summary{font-weight:bold;cursor:pointer;color:#175bbd}video{max-width:400px;margin:16px auto}footer{margin:28px 0 44px;font-size:14px}
+@media(max-width:740px){nav{font-size:12px}nav a:first-child{font-size:16px}article,header{display:flex;flex-direction:column;gap:12px;padding:26px 0}article figure{position:static}header img{width:min(74%,315px);align-self:center}article figure,article>div{width:100%}#sim figure{margin-bottom:4px}#fields{gap:6px}}
+@media(max-width:375px){nav{gap:8px}nav a:first-child{font-size:14px}label{font-size:12px}input{min-width:66px}}
+header h1{font-size:clamp(27px,4.6vw,52px)} #sim h2{overflow-wrap:anywhere}#sim [hidden]{display:none}
+a,small,.eyebrow,nav a,button{color:#922154}nav a:first-child{font-size:14px}nav{gap:clamp(9px,3vw,25px)}
+#sim{margin:24px auto;max-width:660px;padding:clamp(12px,3vw,25px);border-color:#edd2df}
+#sim h2{margin:0 0 12px}#sim select,#sim input{width:100%;min-width:0;font:inherit;color:#301623;background:#fff8fb;border:1px solid #d7a3b9;padding:10px 6px;border-radius:8px}
+#sim select{font-weight:650;font-size:15px}#sim p{font-size:14px;margin:10px 0}#sim button{border:1px solid #d4b3c4;touch-action:manipulation}#sim button:hover{background:#fbe1ed}
+#lcd{background:#29152a;border:3px solid #29152a;color:white;padding:12px;border-radius:13px;margin:12px 0}
+#lcd.fresh{border-color:#db4989}#name{font-weight:750;color:#ffafcf;margin-bottom:13px}
+#panels{display:flex;gap:9px}#panels>div{flex:1;min-width:0;background:#47233b;border-radius:7px;padding:10px;overflow-wrap:anywhere}
+#panels strong{white-space:pre-wrap;display:block;font:650 clamp(15px,3.5vw,20px)/1.4 monospace;min-height:48px}
+#panels small{color:#93deff;font-size:11px;display:block;letter-spacing:.05em;margin-bottom:8px}#panels #removable{color:#ffcb8f}
+#letters:not([hidden]){display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:12px 0}
+#sim #letters button{padding:0;min-height:36px;background:#573048;color:white;border:0;font-size:16px}
+#sim #letters .picked{background:#ffd080;color:#25101a}
+#state{margin-top:10px;font-size:14px;color:#ffd5e5}#cycle{display:block;font-size:12px;color:#624958;margin:7px 0}
+#pad:not([hidden]),#actions{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}#pad button{flex:1 1 auto;padding:6px 10px;min-width:40px}#sim [data-action=START],#sim #send{background:#922154;color:white}
+#sim label{display:block;margin-top:8px}#sim label input,#sim label select{margin:5px 0 8px}#report{background:#fbe3ee;border-radius:10px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:620}
+#p18 input{margin:5px 0 14px;cursor:text}video{max-width:570px}#video{margin:32px auto;max-width:570px}#sim input[type=file]{font-size:12px}
+@media(max-width:380px){nav a,nav a:first-child{font-size:12px}#lcd{padding:7px}#sim{padding:9px}#panels>div{padding:7px}}
+</style><link rel="stylesheet" href="../ponte.css"><script defer src="../ponte.js"></script></head><body id="top"><nav><a href="../index.html">Índice</a><a href="#p1">Montar</a><a href="#sim">Simular</a><a href="#video">Vídeo</a><a href="#p18">Rever</a></nav>
+<main><header><div><p class="eyebrow">V1C • Bloco 06</p><h1>Armazenamento</h1><h2>Onde fica a mensagem quando o console desliga?</h2><p>Monte o leitor ou experimente o <a href="#sim">simulador</a> sem cartão. Compare duas mensagens e salve uma resposta usando os botões.</p><p class="check">Capa ilustrativa tratada com IA. Use as fotos de bancada para orientar a montagem.</p></div><img src="fotos/capa.jpg" alt="Leitor azul com cartão microSD"></header>
+<article id="p1"><figure><img loading="lazy" src="fotos/etapa-1.jpg" width="1194" height="744" alt="Comece com a placa desligada"><figcaption>1  Chave em OFF      2  Suporte vazio • referências do Bloco 1</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 01 de 19</p><h2>Comece com a placa desligada</h2>
+ <p>Retire os cabos USB e peça ao responsável que remova a bateria. Organize uma área limpa para apoiar a tela e um recipiente para as peças pequenas. Mantenha os fios dos alto-falantes livres.</p><small>Entenda</small><p>Neste bloco você vai comparar duas formas de guardar uma mensagem. Uma delas já está no console. Para a outra, vamos instalar um leitor de cartão microSD.</p>
+ <div class="check"><small>Caminho sem cartão</small>Se você não tiver o leitor ou o cartão, mantenha a tela instalada e vá ao passo 8. Você pode fazer todas as experiências no simulador.</div></div></article><article id="p2"><figure><img loading="lazy" src="fotos/etapa-2.jpg" width="1194" height="744" alt="Separe o leitor e os fixadores"><figcaption>1  Duas porcas      2  Dois parafusos      3  Dois espaçadores      4  Leitor</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 02 de 19</p><h2>Separe o leitor e os fixadores</h2>
+ <p>Encontre as três duplas de peças pretas. Os espaçadores são mais compridos e têm uma ponta com rosca. Observe também os quatro furos da placa azul e a fileira de seis contatos.</p><small>Entenda</small><p>O cartão é a peça removível que guarda o arquivo. O leitor é a placa azul que permite ao ESP32-S3 conversar com ele. Os espaçadores mantêm essa placa na altura do conector.</p>
+ <div class="check"><small>Confira</small>Compare o seu kit com as fotos. Se os espaçadores já estiverem presos, pule a retirada do display e vá ao passo 5.</div></div></article><article id="p3"><figure><img loading="lazy" src="fotos/etapa-3.jpg" width="1194" height="744" alt="Libere o acesso aos parafusos"><figcaption>1 e 2  Segure as bordas rígidas da placa vermelha, perto dos pinos.</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 03 de 19</p><h2>Libere o acesso aos parafusos</h2>
+ <p>Se os furos dos espaçadores estiverem cobertos, peça ajuda para retirar o display. Segure pelas bordas rígidas e levante os dois lados aos poucos, mantendo o módulo paralelo à placa.</p><small>Entenda</small><p>Os parafusos entram pela frente da placa verde, na área que fica sob o display. Inclinar demais o módulo ao retirar pode entortar os pinos.</p>
+ <div class="check"><small>Com a placa sem energia</small>Não puxe o vidro nem a faixa flexível dourada. Se sentir resistência, pare. Apoie o módulo sem colocar peso nos pinos.</div></div></article><article id="p4"><figure><img loading="lazy" src="fotos/etapa-4.jpg" width="1194" height="744" alt="Instale os dois espaçadores"><figcaption>1  Parafuso pela frente      2 e 3  Espaçadores no verso, junto à borda</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 04 de 19</p><h2>Instale os dois espaçadores</h2>
+ <p>Localize SDCARD no verso. Use os dois furos correspondentes à extremidade do leitor que fica longe do conector de seis posições. Passe um parafuso pela frente e rosqueie o espaçador por trás. Repita do outro lado.</p><small>Entenda</small><p>As pontas com rosca ficam voltadas para fora. Elas atravessam a placa azul e recebem as porcas. Os dois apoios precisam ficar na mesma altura.</p>
+ <div class="check"><small>Confira</small>Confira se os espaçadores estão retos. Aperte apenas até firmar. Se o parafuso não entrar livremente, confira o alinhamento.</div></div></article><article id="p5"><figure><img loading="lazy" src="fotos/etapa-5.jpg" width="1194" height="744" alt="Alinhe a fileira de seis pinos"><figcaption>1  Entrada do cartão      2  Contatos do leitor      3  Conector SDCARD</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 05 de 19</p><h2>Alinhe a fileira de seis pinos</h2>
+ <p>Na posição da foto, deixe a entrada metálica voltada para a borda superior da placa. Aproxime os seis pinos do conector preto e alinhe os dois furos junto à entrada do cartão com os espaçadores.</p><small>Entenda</small><p>Uma fileira deslocada pode deixar um pino de fora. Observe as duas pontas antes de encaixar. No leitor da foto, a sequência vai de GND até CS.</p>
+ <div class="check"><small>Confira</small>Pressione as bordas perto do conector sem forçar. Se os furos e os pinos não coincidirem ao mesmo tempo, retire o leitor e tente de novo.</div></div></article><article id="p6"><figure><img loading="lazy" src="fotos/etapa-6.jpg" width="1194" height="744" alt="Prenda o leitor sem curvar a placa"><figcaption>1  Pontas das roscas      2  Colocação da segunda porca</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 06 de 19</p><h2>Prenda o leitor sem curvar a placa</h2>
+ <p>Encaixe as duas porcas nas pontas que atravessam a placa azul. Dê algumas voltas em uma e depois na outra. Finalize com os dedos, sem pressionar a proteção metálica do cartão.</p><small>Entenda</small><p>Os espaçadores apoiam uma extremidade e o conector apoia a outra. Se uma ponta ficar levantada, apertar mais a porca pode curvar o leitor.</p>
+ <div class="check"><small>Confira</small>Olhe de lado. O leitor deve ficar paralelo à placa principal, com os seis pinos encaixados e a entrada do cartão acessível.</div></div></article><article id="p7"><figure><img loading="lazy" src="fotos/etapa-7.jpg" width="1194" height="744" alt="Recoloque o display"><figcaption>1  Fileira curta      2  Fileira longa      3  Conector longo da placa</figcaption></figure>
+ <div><p class="eyebrow">6.0   Montagem • Passo 07 de 19</p><h2>Recoloque o display</h2>
+ <p>Se retirou o display, repita o encaixe do Bloco 4. Alinhe a fileira de quatro pinos à esquerda e a de quatorze à direita. Pressione de leve nas bordas, mantendo o vidro livre.</p><small>Entenda</small><p>Você vai usar a tela para identificar a origem das mensagens. Se ela não funcionar ao ligar, verifique primeiro a montagem do display antes de investigar o cartão.</p>
+ <div class="check"><small>Confira</small>Peça ao responsável que confira parafusos, porcas, pinos e fios antes de restabelecer a alimentação. Para a primeira experiência, deixe o leitor sem cartão.</div></div></article><article id="p8"><figure><img loading="lazy" src="fotos/etapa-8.jpg" width="1194" height="744" alt="Escolha onde experimentar"><figcaption>Comandos do menu didático • para consoles preparados.</figcaption></figure>
+ <div><p class="eyebrow">6.0   Preparação • Passo 08 de 19</p><h2>Escolha onde experimentar</h2>
+ <p>No simulador, selecione uma atividade de 6.1 a 6.5. Na bancada, use apenas uma placa preparada e liberada pelo responsável. Selecione Armazenamento no menu e abra 6.1.</p><small>Entenda</small><p>As atividades 6.2 e 6.3 consultam o cartão ao iniciar. As outras usam a memória interna. Para voltar de uma atividade aberta pelo menu, mantenha SELECT e START juntos por cerca de 1,5 segundo.</p>
+ <div class="check"><small>Antes do teste</small>No simulador, Reiniciar console mantém os dados salvos durante a sessão. Recarregar a página restaura o exemplo inicial. A prévia funciona sem USB.</div></div></article>
+<div class="lab-bridge" id="bancada"><small>ATIVIDADES V1B</small><strong>Bancada do console</strong><p>Use a leitura para conferir o que ficou salvo. O cartão só é necessário para as atividades de microSD.</p><div><a class="lab-link" href="../bancada.html?de=6-bancada#bloco-6-atividade-1">6.1 · Memória interna</a><a class="lab-link" href="../bancada.html?de=6-bancada#bloco-6-atividade-2">6.2 · Cartão SD</a><a class="lab-link" href="../bancada.html?de=6-bancada#bloco-6-atividade-3">6.3 · Comparação</a><a class="lab-link" href="../bancada.html?de=6-bancada#bloco-6-atividade-4">6.4 · Enviar mensagem</a><a class="lab-link" href="../bancada.html?de=6-bancada#bloco-6-atividade-5">6.5 · Ler mensagem</a></div></div><section id="sim"><h2>Laboratório de armazenamento</h2>
+<select id="mode" aria-label="Atividade"><option value="1">6.1 • Memória interna</option><option value="2">6.2 • Cartão microSD</option><option value="3">6.3 • Duas origens</option><option value="4">6.4 • Do site à placa</option><option value="5">6.5 • Da placa ao site</option></select>
+<p id="tip"></p><div id="lcd"><div id="name"></div><div id="panels"><div id="leftbox"><small id="origin"></small><strong id="word"></strong></div><div id="rightbox"><small id="removable"></small><strong id="sdword"></strong></div></div>
+<div id="letters" hidden></div><div id="state" role="status"></div></div>
+<div id="sdtools" hidden><label>Cartão simulado<select id="sd"><option value="none">Sem cartão</option><option value="empty">Sem test.txt ou arquivo vazio</option><option value="file">Com test.txt</option></select></label><label>Experimente seu próprio test.txt<input type="file" id="file" accept=".txt"></label><p>Leitura local dos primeiros 64 bytes. <a href="test.txt" download="test.txt">Baixar arquivo de exemplo</a></p></div>
+<div id="webtools" hidden><label>Mensagem do site<input maxlength="64" id="text" value="LAB 6" autocomplete="off"></label><button id="send">Enviar</button></div>
+<div id="pad" hidden><button data-action="left" aria-label="Esquerda">←</button><button data-action="up" aria-label="Acima">↑</button><button data-action="down" aria-label="Abaixo">↓</button><button data-action="right" aria-label="Direita">→</button><button data-action="A">A</button><button data-action="B">B</button><button data-action="START">START</button></div>
+<div id="actions"><button id="restart">Reiniciar console</button><button id="read">Ler dados</button></div>
+<span id="cycle"></span><p id="report" hidden aria-live="polite"></p>
+<details><summary>Como usar a prévia</summary><p>No teclado, use as setas, A, B e S para START. Na tela, toque na letra para inseri-la diretamente. O rascunho se perde ao reiniciar ou trocar de atividade. Os textos salvos ficam até a página ser recarregada. Não há conexão USB nem escrita no cartão.</p></details></section>
+<article id="p9"><figure><img loading="lazy" src="fotos/etapa-9.jpg" width="1194" height="744" alt="O que fica sem energia?"><figcaption>HANDS ON LAB é a mensagem inicial. Seu console pode mostrar outra.</figcaption></figure>
+ <div><p class="eyebrow">6.1   Memória interna • Passo 09 de 19</p><h2>O que fica sem energia?</h2>
+ <p>Sem cartão, abra 6.1 e anote a mensagem. Antes de reiniciar, preveja o que aparecerá. Reinicie o console, abra 6.1 outra vez e compare as duas leituras.</p><small>Entenda</small><p>A memória flash conserva dados mesmo com o console desligado. Esta tela mostra a mensagem do site. Se ainda não houver uma mensagem salva, o programa usa um texto de fábrica.</p>
+ <div class="check"><small>Investigue</small>Ver o texto de fábrica duas vezes ainda deixa uma dúvida. Ele foi lido da memória ou recriado pelo programa? Em 6.4, você vai escolher uma mensagem própria para descobrir.</div><p><a data-go="1" href="#sim">Simular 6.1</a></p><a class="lab-link" href="../bancada.html?de=6-p9#bloco-6-atividade-1">Bancada USB · 6.1 →</a></div></article><article id="p10"><figure><img loading="lazy" src="fotos/etapa-10.jpg" width="1194" height="744" alt="Prepare um arquivo de teste"><figcaption>Use o exemplo test.txt do pacote offline ou crie um arquivo de texto.</figcaption></figure>
+ <div><p class="eyebrow">6.2   Cartão microSD • Passo 10 de 19</p><h2>Prepare um arquivo de teste</h2>
+ <p>Com o responsável, abra um cartão de teste no computador. Copie test.txt para a pasta principal do cartão. Se criar o arquivo, use texto simples e escreva VIM DO CARTAO em uma única linha, sem acentos.</p><small>Entenda</small><p>O programa procura um nome e um local específicos. Ele lê até 64 bytes do início do arquivo. Com as letras deste exemplo, cada caractere ocupa um byte.</p>
+ <div class="check"><small>Antes de ejetar</small>Confira a extensão para evitar test.txt.txt. Se já existir um arquivo com esse nome, preserve-o e use outro cartão de teste. Não formate o cartão.</div><p><a data-go="2" href="#sim">Simular 6.2</a></p><p><a href="test.txt" download="test.txt">Baixar test.txt</a></p><a class="lab-link" href="../bancada.html?de=6-p10#bloco-6-atividade-2">Bancada USB · 6.2 →</a></div></article><article id="p11"><figure><img loading="lazy" src="fotos/etapa-11.jpg" width="1194" height="744" alt="Reconhecer é o mesmo que ler?"><figcaption>Exemplo de leitura bem-sucedida • compare o texto com o arquivo.</figcaption></figure>
+ <div><p class="eyebrow">6.2   Cartão microSD • Passo 11 de 19</p><h2>Reconhecer é o mesmo que ler?</h2>
+ <p>Ejete o cartão no computador. Com o console desligado, sem USB e sem bateria, insira o microSD conforme a orientação do leitor. Peça ao responsável que confira a montagem. Ligue e abra 6.2.</p><small>Entenda</small><p>O programa primeiro tenta acessar o cartão e depois procura test.txt. A marca de atividade feita aparece quando o cartão é reconhecido, mesmo se o arquivo não tiver texto.</p>
+ <div class="check"><small>Confirme o conteúdo</small>Procure VIM DO CARTAO. Para trocar ou retirar o cartão, desligue a placa, desconecte o USB e peça ao responsável que retire a bateria.</div><p><a data-go="2" href="#sim">Simular 6.2</a></p><a class="lab-link" href="../bancada.html?de=6-p11#bloco-6-atividade-2">Bancada USB · 6.2 →</a></div></article><article id="p12"><figure><img loading="lazy" src="fotos/etapa-12.jpg" width="1194" height="744" alt="Compare antes e depois"><figcaption>À esquerda está a mensagem interna. À direita está o texto do cartão.</figcaption></figure>
+ <div><p class="eyebrow">6.3   Duas origens • Passo 12 de 19</p><h2>Compare antes e depois</h2>
+ <p>Abra 6.3 com o cartão preparado. Anote as duas mensagens. Desligue o console, desconecte o USB e peça ao responsável que remova a bateria e o cartão. Ligue sem cartão e volte a 6.3.</p><small>Entenda</small><p>O texto da esquerda pertence à placa. O da direita viajou com o cartão. Quando aparece SEM SD, o arquivo pode continuar intacto no cartão que você acabou de retirar.</p>
+ <div class="check"><small>Confira a previsão</small>No simulador, alterne entre Com test.txt e Sem cartão. Na placa, depois de comparar, use X na lista para marcar 6.3 se ainda estiver sem marca. Faça o mesmo com 6.1.</div><p><a data-go="3" href="#sim">Simular 6.3</a></p><a class="lab-link" href="../bancada.html?de=6-p12#bloco-6-atividade-3">Bancada USB · 6.3 →</a></div></article><article id="p13"><figure><img loading="lazy" src="fotos/etapa-13.jpg" width="1194" height="744" alt="Envie uma mensagem diferente"><figcaption>O destaque aparece quando o texto muda com 6.4 em execução.</figcaption></figure>
+ <div><p class="eyebrow">6.4   Do site à placa • Passo 13 de 19</p><h2>Envie uma mensagem diferente</h2>
+ <p>Deixe 6.4 aberta. No simulador, digite LAB 6 e toque em Enviar. Se já estiver escrito LAB 6 na tela do console, escolha outro texto. Use até 64 caracteres simples, sem acentos ou quebras de linha.</p><small>Entenda</small><p>Se a bancada tiver USB validado, o responsável pode usar o painel compatível para enviar o texto à placa. A mensagem recebida é guardada na flash, separada do arquivo do cartão.</p>
+ <div class="check"><small>Observe o momento do envio</small>Se o texto chegar antes de abrir 6.4, ele pode aparecer sem destaque. Envie outra mensagem com a atividade aberta para ver a mudança.</div><p><a data-go="4" href="#sim">Simular 6.4</a></p><a class="lab-link" href="../bancada.html?de=6-p13#bloco-6-atividade-4">Bancada USB · 6.4 →</a></div></article><article id="p14"><figure><img loading="lazy" src="fotos/etapa-14.jpg" width="1194" height="744" alt="Procure sua mensagem em 6.1"><figcaption>Depois de reiniciar, procure o texto que você escolheu em 6.4.</figcaption></figure>
+ <div><p class="eyebrow">6.4   Do site à placa • Passo 14 de 19</p><h2>Procure sua mensagem em 6.1</h2>
+ <p>Anote a mensagem enviada. Reinicie sem cartão e volte à atividade 6.1. Compare o texto com a anotação. Em seguida, abra 6.3 e confira o lado esquerdo.</p><small>Entenda</small><p>A USB transporta a mensagem. A flash guarda o conteúdo. Encontrar sua frase depois de reiniciar é uma evidência mais forte do que ver duas vezes a saudação de fábrica.</p>
+ <div class="check"><small>Se a frase não aparecer</small>Se a mensagem anterior reaparecer, confira se o envio foi confirmado, se você voltou ao mesmo console e se está lendo a mensagem do site.</div><p><a data-go="4" href="#sim">Simular 6.4</a></p><a class="lab-link" href="../bancada.html?de=6-p14#bloco-6-atividade-4">Bancada USB · 6.4 →</a></div></article><article id="p15"><figure><img loading="lazy" src="fotos/etapa-15.jpg" width="1194" height="744" alt="Escreva com os botões"><figcaption>Exercício de edição • o texto ABB ainda é um rascunho.</figcaption></figure>
+ <div><p class="eyebrow">6.5   Da placa ao site • Passo 15 de 19</p><h2>Escreva com os botões</h2>
+ <p>No simulador, comece com o campo vazio e a letra A selecionada. Aperte o botão A uma vez, avance à direita e aperte A duas vezes. Você escreveu ABB. Como trocar só a última letra?</p><small>Entenda</small><p>As setas movem a seleção. O botão A insere o caractere selecionado e B apaga o último. A tecla no canto inferior direito insere um espaço. O teclado aceita até 64 caracteres.</p>
+ <div class="check"><small>Faça a correção</small>Pressione B para remover o último B. Volte uma casa à esquerda e confirme com A. A palavra agora deve ser ABA.</div><p><a data-go="5" href="#sim">Simular 6.5</a></p><a class="lab-link" href="../bancada.html?de=6-p15#bloco-6-atividade-5">Bancada USB · 6.5 →</a></div></article><article id="p16"><figure><img loading="lazy" src="fotos/etapa-16.jpg" width="1194" height="744" alt="Salve e leia a resposta"><figcaption>START salva na memória interna. Sair da atividade não salva o rascunho.</figcaption></figure>
+ <div><p class="eyebrow">6.5   Da placa ao site • Passo 16 de 19</p><h2>Salve e leia a resposta</h2>
+ <p>Com ABA na tela, pressione START sozinho. Aguarde a confirmação. Reinicie e abra 6.5. No simulador, toque em Ler dados. Na bancada com USB validado, use Ler dados do console no painel compatível.</p><small>Entenda</small><p>A resposta digitada no console fica em um espaço diferente da mensagem do site. Se você seguiu o exemplo, a leitura mostra LAB 6 no campo do site e ABA no campo do console.</p>
+ <div class="check"><small>Antes de gravar na placa</small>Se a placa já tiver uma resposta que precisa ser preservada, use o simulador. Salvar uma nova resposta substitui a anterior.</div><p><a data-go="5" href="#sim">Simular 6.5</a></p><a class="lab-link" href="../bancada.html?de=6-p16#bloco-6-atividade-5">Bancada USB · 6.5 →</a></div></article><article id="p17"><figure><img loading="lazy" src="fotos/etapa-17.jpg" width="1194" height="744" alt="Se o texto não aparecer"><figcaption>Confira em qual atividade você está antes de mexer na montagem.</figcaption></figure>
+ <div><p class="eyebrow">Diagnóstico • Passo 17 de 19</p><h2>Se o texto não aparecer</h2>
+ <p>Se a tela indicar SEM SD, o programa não conseguiu acessar o cartão. Se indicar que falta test.txt, confira o nome, a pasta e o conteúdo. Um arquivo vazio também pode produzir esse aviso.</p><small>Entenda</small><p>Em outros modos, o painel pode indicar que o cartão ainda não foi verificado. Abra 6.2 ou 6.3 para testar. Se o teste falhar, preserve os arquivos e peça ajuda ao responsável.</p>
+ <div class="check"><small>Quando parar</small>Se o console travar ou reiniciar com o cartão, interrompa o teste. Registre o que apareceu e peça uma revisão da alimentação e dos encaixes.</div></div></article><article id="p18"><figure><label>Onde testei e o que encontrei na memória interna<input maxlength="64"></label><label>Qual texto consegui ler no cartão<input maxlength="64"></label><label>O que mudou em 6.3 depois de retirar o cartão<input maxlength="64"></label><label>Mensagens do site e do console após reiniciar<input maxlength="64"></label><figcaption>As anotações ficam só nesta página até fechar ou recarregar. Use o PDF para guardar.</figcaption></figure>
+ <div><p class="eyebrow">Revisão • Passo 18 de 19</p><h2>Registre as suas evidências</h2>
+ <p>Compare suas respostas com as previsões. Se usou o vídeo ou o simulador, identifique essa escolha. Registre como pendente qualquer teste que dependa do console físico.</p><small>Entenda</small><p>Uma marca de conclusão pode indicar que um cartão foi reconhecido ou que um comando teve sucesso. O texto que você recuperou ajuda a demonstrar o que aconteceu com os dados.</p>
+ <div class="check"><small>Conte com suas palavras</small>Explique por que retirar o cartão não apaga a resposta digitada em 6.5. Mostre em qual tela você buscaria uma evidência.</div></div></article><article id="p19"><figure><img loading="lazy" src="fotos/etapa-19.jpg" width="1194" height="744" alt="Do botão à memória"><figcaption>Desafio final • mostre a outra pessoa como os seis blocos trabalham juntos.</figcaption></figure>
+ <div><p class="eyebrow">Fechamento • Passo 19 de 19</p><h2>Do botão à memória</h2>
+ <p>Escolha uma palavra curta. Peça a outra pessoa que tente prever onde a palavra ficará depois que você a escrever em 6.5, salvar com START e desligar o console. Mostre como recuperar a resposta.</p><small>Entenda</small><p>A energia mantém o circuito em funcionamento. O processador interpreta os botões, a tela mostra as letras e a memória guarda a resposta. Para demonstrar o som, volte a 5.3 e toque uma nota.</p>
+ <div class="check"><small>Fim dos seis blocos</small>Antes de guardar o kit, desligue a placa e desconecte os cabos. Entregue as anotações ao responsável. A instalação do sistema de jogos é uma etapa separada.</div><p><a href="../som/index.html#sim">Voltar ao piano</a> · <a href="../index.html">Rever os seis blocos</a></p></div></article>
+<section id="video"><h2>Acompanhe as cinco atividades</h2><video src="armazenamento.mp4" controls playsinline preload="metadata"></video></section>
+<div class="journey-links"><a href="../som/index.html">← Som</a><a href="../finalizacao/index.html">Próximo · Finalização →</a></div><footer><a href="../index.html">Voltar ao índice</a> · <a href="#top">Início do bloco</a></footer></main>
+<script>const $=id=>document.getElementById(id), symbols='ABCDEFGHIJKLMNOPQRSTUVWXYZ ',letters=$('letters');
+let mode=1,siteText='HANDS ON LAB',saved='',draft='',pick=0,boots=0,card='none',sdText='VIM DO CARTAO',fileVersion=0,flashTimer;
+const titles=['','Memória interna','Cartão microSD','Duas origens','Do site à placa','Da placa ao site'];
+const hint=['','Anote a mensagem. Reinicie e compare. Depois, crie uma mensagem em 6.4.','Compare um cartão ausente, um cartão sem arquivo e outro com texto.','Antes de escolher Sem cartão, preveja qual das mensagens vai continuar na tela.','Envie LAB 6 ou outro texto diferente, reinicie e volte a 6.1.','Mova a seleção com as setas. A insere, B apaga e START salva. Tente escrever ABA.'];
+function feedback(t){$('state').textContent=t}
+function sdValue(){return card==='none'?'SEM SD':card==='empty'||!sdText?'SEM TEST.TXT':sdText}
+function flash(){
+ clearTimeout(flashTimer);$('lcd').classList.add('fresh');
+ flashTimer=setTimeout(()=>$('lcd').classList.remove('fresh'),2500)
+}
+function draw(){
+ $('mode').value=String(mode);$('name').textContent='6.'+mode+'   /   '+titles[mode];$('tip').textContent=hint[mode];
+ $('sdtools').hidden=mode!==2&&mode!==3;$('webtools').hidden=mode!==4;$('pad').hidden=mode!==5;letters.hidden=mode!==5;
+ $('leftbox').hidden=mode===2;$('rightbox').hidden=mode!==2&&mode!==3;
+ $('origin').textContent=mode===5?'Resposta do console · '+draft.length+'/64':mode===4?'Mensagem recebida':'Memória interna';
+ $('word').textContent=mode===5?draft||'ESCREVA AQUI':siteText||'(VAZIO)';
+ $('removable').textContent=card==='none'?'Leitor':card==='empty'||!sdText?'Cartão reconhecido':'Cartão · test.txt';
+ $('sdword').textContent=sdValue();
+ $('cycle').textContent='Reinícios simulados · '+boots;
+ for(let i=0;i<27;i++){const cell=letters.children[i];cell.classList.toggle('picked',i===pick);cell.setAttribute('aria-pressed',String(i===pick))}
+}
+function openMode(n){
+ clearTimeout(flashTimer);$('lcd').classList.remove('fresh');mode=n;draft=saved;pick=0;$('report').hidden=true;draw();
+ feedback(mode===5&&saved?'Última resposta salva.':mode===5?'Nenhuma resposta salva.':mode===2||mode===3?cardInfo():'Simulação pronta.')
+}
+function cardInfo(){return card==='none'?'Nenhum cartão acessível.':card==='empty'||!sdText?'Cartão reconhecido, sem texto para mostrar.':'Cartão reconhecido e texto lido.'}
+function input(k){
+ if(mode!==5)return;
+ const delta={left:-1,right:1,up:-9,down:9};
+ if(Object.hasOwn(delta,k)){pick=(pick+delta[k]+27)%27;feedback('Selecionado · '+(pick===26?'espaço':symbols[pick]))}
+ if(k==='A'){
+  if(draft.length>=64){feedback('Limite de 64 caracteres. Use B para apagar.');return}
+  draft+=symbols[pick];feedback('Rascunho. Use START para salvar.')
+ }
+ if(k==='B'){draft=draft.slice(0,-1);feedback('Rascunho. Use START para salvar.')}
+ if(k==='START'){saved=draft;feedback('Salvo na memória interna simulada.');flash();$('report').hidden=true}
+ draw()
+}
+for(let i=0;i<27;i++){
+ const b=document.createElement('button');b.type='button';b.textContent=i===26?'␣':symbols[i];b.setAttribute('aria-label',i===26?'Espaço':symbols[i]);
+ b.onclick=()=>{pick=i;input('A')};letters.append(b)
+}
+$('mode').onchange=()=>{openMode(+$('mode').value);$('mode').blur()};
+$('sd').onchange=()=>{fileVersion++;card=$('sd').value;sdText='VIM DO CARTAO';$('file').value='';draw();feedback(cardInfo());$('report').hidden=true};
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return;const version=++fileVersion;
+ if(file.name.toLowerCase()!=='test.txt'){feedback('O nome esperado é test.txt. O exemplo anterior foi mantido.');return}
+ try{
+  const data=new Uint8Array(await file.slice(0,64).arrayBuffer());if(version!==fileVersion)return;
+  sdText=Array.from(data,x=>x>=32&&x<=126?String.fromCharCode(x):' ').join('');
+  card='file';$('sd').value=card;draw();$('report').hidden=true;
+  if(mode===2||mode===3)feedback(cardInfo()+(file.size>64?' Foram lidos os primeiros 64 bytes.':''))
+ }catch(e){feedback('Falha na leitura local. Escolha o exemplo do simulador.')}
+};
+$('send').onclick=()=>{
+ const s=$('text').value;
+ if(s.length>64||/[^ -~]/.test(s)){feedback('Use até 64 caracteres simples, sem acentos.');return}
+ const changed=siteText!==s;siteText=s;draw();$('report').hidden=true;
+ if(changed){flash();feedback('Mensagem nova salva. Reinicie e confira em 6.1.')}else feedback('Texto idêntico. Envie outro para observar a mudança.')
+};
+$('restart').onclick=()=>{boots++;openMode(mode);feedback('Console reiniciado. Apenas os dados salvos foram mantidos.')};
+$('read').onclick=()=>{
+ $('report').hidden=false;
+ $('report').textContent='Site → console   '+(siteText||'(vazio)')+'\nConsole → site   '+(saved||'(vazio)')+'\nCartão   '+(mode===2||mode===3?sdValue():'não verificado neste modo')
+};
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>input(b.dataset.action));
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>openMode(+a.dataset.go));
+window.addEventListener('keydown',e=>{
+ if(mode!==5||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ const r=$('sim').getBoundingClientRect();if(r.bottom<120||r.top>innerHeight-90)return;
+ const k={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right',a:'A',b:'B',s:'START'}[e.key.toLowerCase()];
+ if(k){e.preventDefault();if(!e.repeat)input(k)}
+});
+openMode(1);
+</script></body></html>
