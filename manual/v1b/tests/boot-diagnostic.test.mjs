@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {inspectBoot} from '../boot-diagnostic.mjs';
-globalThis.crypto=webcrypto;
+if (!globalThis.crypto) Object.defineProperty(globalThis, "crypto", {value: webcrypto, configurable: true});
 test('diagnóstico lê tabela e otadata sem autorizar gravação',async()=>{
  const table=new Uint8Array(0xc00); const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',table))].map(x=>x.toString(16).padStart(2,'0')).join('');
  const calls=[]; const loader={chip:{CHIP_NAME:'ESP32-S3'},readFlash:async(offset,size)=>{calls.push([offset,size]);return new Uint8Array(size);}};
