@@ -28,7 +28,7 @@
 // GPIO48 is shared: LED modes 0-3 require the display disconnected; modes 4-12 never initialize RMT.
 typedef struct { char color[8]; int on_ms; int off_ms; } blink_t;
 static blink_t blink = {"#26c8af",500,500};
-static hol_mode_t mode=HOL_BLINK;
+static hol_mode_t mode=HOL_LAB;
 static uint8_t selected_mode=0;
 static char message[65]="HANDS ON LAB";
 static int note_map[10]={262,294,330,349,392,440,494,523,587,659};
@@ -125,7 +125,7 @@ void app_main(void) {
     if(nvs_get_blob(storage,"blink",&saved,&size)==ESP_OK && size==sizeof(saved) && saved.color[7]==0 && valid_color(saved.color) && saved.on_ms>=100 && saved.on_ms<=5000 && saved.off_ms>=100 && saved.off_ms<=5000) blink=saved;
     lab_storage_load(storage);
     uint8_t saved_mode=0;if(nvs_get_u8(storage,"mode",&saved_mode)==ESP_OK && saved_mode<=HOL_LIVE_ENERGY)mode=(hol_mode_t)saved_mode;selected_mode=mode;
-    mode=(hol_mode_t)lab_app_boot(mode);
+    mode=(hol_mode_t)lab_app_boot(HOL_LAB);
     size_t msg_size=sizeof(message);nvs_get_str(storage,"message",message,&msg_size);
     size_t notes_size=sizeof(note_map);int saved_notes[10];if(nvs_get_blob(storage,"notes",saved_notes,&notes_size)==ESP_OK&&notes_size==sizeof(saved_notes)){bool valid=true;for(int i=0;i<10;i++)if(saved_notes[i]<100||saved_notes[i]>2000)valid=false;if(valid)memcpy(note_map,saved_notes,sizeof(note_map));}
     uint32_t saved_colors[HOL_COLOR_COUNT];size_t colors_size=sizeof(saved_colors);if(nvs_get_blob(storage,"colors",saved_colors,&colors_size)==ESP_OK && colors_size==sizeof(saved_colors)){for(int i=0;i<HOL_COLOR_COUNT;i++)if(saved_colors[i]>0xffffff)saved_colors[i]=colors[i];memcpy(colors,saved_colors,sizeof(colors));}
