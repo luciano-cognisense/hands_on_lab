@@ -1,0 +1,72 @@
+diff --git a/components/retro-go/rg_storage.c b/components/retro-go/rg_storage.c
+index 2a6a076a..9016c6cd 100644
+--- a/components/retro-go/rg_storage.c
++++ b/components/retro-go/rg_storage.c
+@@ -195,7 +195,7 @@ void rg_storage_init(void)
+         RG_LOGI("Looking for an internal flash partition labelled '%s' to mount for storage...", RG_STORAGE_FLASH_PARTITION);
+ 
+         esp_vfs_fat_mount_config_t mount_config = {
+-            .format_if_mount_failed = true, // if mount failed, it's probably because it's a clean install so the partition hasn't been formatted yet
++            .format_if_mount_failed = false, // V1C: never erase storage implicitly after a layout change
+             .max_files = 4, // must be initialized, otherwise it will be 0, which doesn't make sense, and will trigger an ESP_ERR_NO_MEM error
+         };
+ 
+diff --git a/gbsp/main/main.c b/gbsp/main/main.c
+index fb8e44f9..764324d5 100644
+--- a/gbsp/main/main.c
++++ b/gbsp/main/main.c
+@@ -119,7 +119,7 @@ static const char *SETTING_FRAMESKIP = "Frameskip";
+ 
+ // App-local default. Entering or leaving a core reboots the ESP32-S3, so this
+ // overclock cannot carry into the launcher or another emulator.
+-#define GBSP_DEFAULT_OVERCLOCK 2
++#define GBSP_DEFAULT_OVERCLOCK 0
+ 
+ // -1 = leave rg_system_tick()'s automatic frameskip alone, 0..5 = pin it.
+ //
+diff --git a/launcher/main/main.c b/launcher/main/main.c
+index 9072cfb5..60d6bb1f 100644
+--- a/launcher/main/main.c
++++ b/launcher/main/main.c
+@@ -274,6 +274,18 @@ static void retro_loop(void)
+             }
+         }
+ 
++        static bool laboratory_keys_released = false;
++        if ((gui.joystick & (RG_KEY_SELECT | RG_KEY_START)) == 0)
++            laboratory_keys_released = true;
++        // V1C: SELECT+START opens the independent educational application.
++        if (laboratory_keys_released && rg_system_have_app("laboratory") &&
++            (joystick & (RG_KEY_SELECT | RG_KEY_START)) == (RG_KEY_SELECT | RG_KEY_START))
++        {
++            gui_save_config();
++            rg_settings_commit();
++            rg_system_switch_app("laboratory", NULL, NULL, 0, 0);
++        }
++
+         if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))
+         {
+             if (joystick == RG_KEY_MENU)
+@@ -454,9 +466,22 @@ void event_handler(int event, void *arg)
+     }
+ }
+ 
++static rg_gui_event_t laboratory_cb(rg_gui_option_t *option, rg_gui_event_t event)
++{
++    (void)option;
++    if (event == RG_DIALOG_ENTER && rg_system_have_app("laboratory"))
++    {
++        gui_save_config();
++        rg_settings_commit();
++        rg_system_switch_app("laboratory", NULL, NULL, 0, 0);
++    }
++    return RG_DIALOG_VOID;
++}
++
+ static void options_handler(rg_gui_option_t *dest)
+ {
+     const rg_gui_option_t options[] = {
++        {0, "Laboratorio", NULL, RG_DIALOG_FLAG_NORMAL, &laboratory_cb},
+         {0, _("Color theme"),  "-", RG_DIALOG_FLAG_NORMAL, &color_theme_cb},
+         {0, _("Preview"),      "-", RG_DIALOG_FLAG_NORMAL, &show_preview_cb},
+         {0, _("Scroll mode"),  "-", RG_DIALOG_FLAG_NORMAL, &scroll_mode_cb},
