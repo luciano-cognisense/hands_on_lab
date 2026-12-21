@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {flashVerifiedPackage} from '../flasher.mjs';
 import {webcrypto} from 'node:crypto';
-globalThis.crypto = webcrypto;
+if (!globalThis.crypto) Object.defineProperty(globalThis, "crypto", {value: webcrypto, configurable: true});
 test('pacote não liberado nunca inicia gravação',async()=>{
  let called=false;
  await assert.rejects(flashVerifiedPackage({manifest:{installationEnabled:false},files:[],loader:{writeFlash:async()=>{called=true;}}}),/validação física/);
