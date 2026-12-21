@@ -5,6 +5,7 @@
 #include "driver/gpio.h"
 #include "esp_attr.h"
 #include "esp_system.h"
+#include "esp_ota_ops.h"
 #include "esp_timer.h"
 #include "nvs.h"
 #include "controls.h"
@@ -46,14 +47,25 @@ static uint16_t read_buttons(void){
     for(int i=0;i<HOL_BUTTON_COUNT;i++)if(gpio_get_level(hol_button_gpio[i])==0)v|=1u<<i;
     return v;
 }
+static void return_to_launcher(void){
+    const esp_partition_t *p=esp_partition_find_first(ESP_PARTITION_TYPE_APP,ESP_PARTITION_SUBTYPE_ANY,"launcher");
+    if(p && esp_ota_set_boot_partition(p)==ESP_OK){nav.magic=0;esp_restart();}
+}
 static void menu_task(void *arg){
     (void)arg;
     static lab_menu_t menu;
     uint16_t raw=read_buttons(),stable=raw;int64_t changed=0,last=esp_timer_get_time();
     lab_menu_init(&menu,load_done(),stable);
     if(resume)lab_menu_resume(&menu,nav.block,nav.row);
-    int dirty=1;
+    int dirty=1; int exit_held=0;
     for(;;){
+        // Require release after entry and then a deliberate 1.5 second hold.
+        static bool released=false;
+        const uint16_t combo=(1u<<6)|(1u<<7);
+        uint16_t keys=read_buttons();
+        if((keys&combo)!=combo)released=true;
+        exit_held=released && (keys&combo)==combo ? exit_held+1 : 0;
+        if(exit_held>=150){return_to_launcher();exit_held=0;}
         int64_t now=esp_timer_get_time();
         uint16_t sample=read_buttons();
         if(sample!=raw){raw=sample;changed=now;}
