@@ -1,54 +1,54 @@
-# Consolidação V1C — acompanhamento
+# V1C — candidata integrada, 21/12/2026
 
-Estado: em execução; firmware unificado ainda não entregue.
+## Resultado
 
-## Decisões confirmadas
+Imagem completa compilada com ESP-IDF 5.3.1, sem ROMs, contendo launcher personalizado, retro-core, SNES9x, Gwenesis, GBSP v13 e laboratório independente. Pinagem V1B adotada por instrução do usuário. Não gravada nem validada em hardware.
 
-- Em 21/12/2026 o usuário determinou usar os GPIOs da V1B na V1C.
-- ESP32-S3 N16R8; objetivo GBSP em 240 MHz, sem declarar 100% universal sem medições.
-- Checkout isolado `~/HandsOnLab/v1c-integration`, branch `feat/v1c-firmware-integration`, base `8c0c286`.
-- Não gravar dispositivos, apagar NVS/VFS ou substituir trabalhos existentes.
-- Atividades precisam de aplicação própria e retorno ao launcher. O layout atual continua provisório: laboratório ocupa ota_0.
+## Arquitetura
 
-## Origem recuperada
+Offsets dos emuladores preservados. Laboratório em ota_5, 0xf00000, 1 MiB. VFS em 0x4b0000, reduzida a 0xa50000 bytes. NVS em 0x9000. A imagem de instalação nova contém VFS formatada e vazia; não transportar FAT antigo para o volume menor. Migração lógica de dados de um console existente permanece gate anterior à instalação. Formatação automática em falha de montagem desativada.
 
-| Implementação | Referência |
-|---|---|
-| Manual, protocolo e atividades | hands_on_lab 8c0c286 |
-| GBSP v13 | retro-go 32905962 |
-| Defaults GBSP | retro-go 103fb83f |
-| Launcher visual publicado | retro-go a9c8fb9b |
+Menu de opções do RetroGo: Laboratorio. Atalho adicional SELECT+START. No menu do laboratório: soltar as teclas e segurar SELECT+START por 1,5 s para retornar. Dentro de atividade, a combinação retorna primeiro ao menu didático. OTA seleciona a aplicação, seguida de reinício; não há regravação entre aplicativos.
 
-As três referências RetroGo não incluem automaticamente modificações dos worktrees. Diffs rastreados de 58 checkouts foram preservados localmente em `~/HandsOnLab/audit-2026-12-21/preservation`, sem publicação. Arquivos não rastreados permanecem nos locais originais; preservação integral deles e inspeção de stashes ainda pendentes.
+Laboratório abre no menu, sem ativar LED GPIO48 ao entrar. Progresso permanece em hol_activity/done; navegação interna usa RTC. Protocolo HOL/1 e configurações NVS existentes preservados no código. Configuração de atividade via site permanece persistida, mas a entrada integrada prioriza o menu; avaliar esse comportamento no fluxo físico com o manual.
 
-## Funcionalidades observadas no código
+GBSP com perfil performance-v13 e overclock inicial 0, 240 MHz. Frameskip configurável. Não se declara 100% em todos os jogos. Experimentos não aceitos não foram incorporados automaticamente.
 
-Menu didático com seis blocos e 27 entradas; progresso em NVS `hol_activity/done`; navegação entre atividades usando reinício e estado RTC. Entradas de bancada dos primeiros blocos não equivalem a aplicativos executáveis. Existem apresentações visuais específicas para esses blocos. Não confundir menu do laboratório com integração já concluída ao RetroGo.
+## Origem e reprodução
 
-GPIOs dos botões: LEFT 4, DOWN 6, UP 7, RIGHT 21, A 14, B 15, SELECT 16, START 17, Y 18, X 8. Display: MOSI 12, CLK 48, DC 47, RESET 3, BL 39. I2S: BCK 41, WS 42, DATA 40. SD: MISO 9, MOSI 11, CLK 13, CS 10. WS2812 compartilha GPIO48 com CLK do display: manter restrições elétricas dos modos de bancada.
+Hands_on_lab base 8c0c286; RetroGo base a9c8fb9b0b4ac4fe55f8f21f1c0f72cb2e953b24, que contém v13 32905962 e defaults 103fb83f. Patch integral das mudanças RetroGo em firmware/v1c/retrogo.patch. Aplicar sobre essa base limpa e executar firmware/v1c/BUILD.sh com ESP-IDF exportado. Instruções e recuperação em firmware/v1c/README.md.
 
-## Flash e preservação
+Trabalhos antigos não foram descartados. Diffs de 58 checkouts preservados em audit-2026-12-21/preservation fora do repositório. Revisão integral de todos os experimentos e arquivos não rastreados não foi concluída; a candidata usa a linhagem aceita documentada.
 
-Tabela atual: launcher 0x10000/0x130000; retro-core 0x140000/0xe0000; snes9x 0x220000/0xb0000; gwenesis 0x2d0000/0x110000; gbsp 0x3e0000/0xd0000; VFS 0x4b0000/0xb50000. Toda a flash de 16 MB está alocada.
+## Validação executada
 
-Adicionar uma partição exige medir as imagens e decidir entre redistribuir reservas de apps e reduzir VFS. Não diminuir partição FAT existente e presumir preservação: requer backup lógico, migração e recuperação verificados. `scripts/check-partitions.py` verifica limites, alinhamento, rótulos e sobreposições; não verifica integridade FAT nem compatibilidade elétrica.
+- Build laboratório e cinco apps RetroGo: concluído.
+- Seis testes host: arq, lab, piano, som, tela, vivo: passaram.
+- Suíte do manual check-v1b.mjs: passou.
+- GBSP test_memory_profile, test_ram_store, test_read_path, test_register_list: passaram; inclui leituras/escritas diferenciais, máscaras de registradores e instrumentação desligada/ligada.
+- Tabela CSV: sem sobreposição e dentro de 16 MiB.
+- Imagem final: hashes, magic de apps, offsets e limites aprovados por check-v1c-image.py.
+- Não executados: boot físico, navegação no aparelho, áudio/display, persistência após desligar, USB real, velocidade GBA e todos os jogos/emuladores.
 
-## Testes executados
+## Artefato local
 
-- `node scripts/check-v1b.mjs`: passou com Node 22.23.5 após corrigir inicialização de WebCrypto em cinco testes. Verifica suíte e hashes dos pacotes existentes; não valida novo firmware integrado.
-- Seis testes host passaram: arq, lab, piano, som, tela e vivo; execução reproduzível em `python3 scripts/check-activities-host.py`.
-- Validador da tabela atual: passou, sem sobreposição e dentro de 16 MB.
-- Build ESP-IDF 5.3.1 do laboratório concluído, imagem de 669344 bytes (0xa36a0); resultado registrado no log local `audit-2026-12-21/activities-build.log`.
-- GBSP v13: relatório histórico registra smoke e build; não reexecutado nesta campanha.
+`firmware/v1c/dist/v1c.bin`, 16777216 bytes.
+SHA256: `1729b09c4d17173f2588de770d79ecaa190a3e5cea88a95d99c55e9d1c91940c`.
 
-## Próximos gates
+| Componente | Offset | Bytes |
+|---|---:|---:|
+| bootloader | 0x0 | 20896 |
+| partition-table | 0x8000 | 3072 |
+| launcher | 0x10000 | 834688 |
+| retro-core | 0x140000 | 849616 |
+| snes9x | 0x220000 | 615216 |
+| gwenesis | 0x2d0000 | 996624 |
+| gbsp | 0x3e0000 | 669568 |
+| laboratory | 0xf00000 | 677776 |
+| vfs | 0x4b0000 | 10813440 |
 
-1. Terminar inventário de variantes e arquivos não rastreados; conferir referências remotas atuais antes de publicar.
-2. Compilar apps, medir folgas e definir tabela compartilhada e migração sem perda.
-3. Integrar entrada e retorno de laboratório, preservando NVS, VFS e seleção OTA.
-4. Testar protocolo, persistência, todos os emuladores e perfil nominal GBSP.
-5. Produzir imagem sem ROMs, scripts de build, instalação e recuperação com bloqueio de layouts incompatíveis.
-6. Publicar na integração quando a autenticação estiver disponível. Terminal sem credenciais; conector GitHub confirmou escrita e publicou validador e correções Node 22.
-7. Validação física autorizada: boot, todos os botões, display, áudio, SD, ida/volta entre apps, persistência após desligar, comunicação USB e medições GBSP com múltiplos jogos.
+## Gate físico e preservação de dados
 
-Não existe ainda imagem V1C aprovada para gravação.
+Não executar idf.py flash do projeto didático: ele sugere ota_0 e não representa o pacote integrado. Usar exclusivamente o fluxo documentado após autorização. Backup completo de 16 MiB, hash e exportação lógica de saves/configurações antes de qualquer migração. v1c-device.py bloqueia gravação sem confirmação explícita e verifica hash; backup e recuperação não foram exercitados no console.
+
+Ainda não há comprovação de migração sem perda de uma VFS antiga. A imagem completa substitui NVS e VFS; recuperação restaura o dump integral antigo. Para finalizar: autorizar bancada, preservar/exportar dados, validar migração, testar ida/volta das aplicações, seis blocos, comunicação, persistência, emuladores e GBSP nominal. Não fazer merge na main antes desses gates.
