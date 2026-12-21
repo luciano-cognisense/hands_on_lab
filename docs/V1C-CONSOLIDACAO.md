@@ -6,7 +6,9 @@ Imagem completa compilada com ESP-IDF 5.3.1, sem ROMs, contendo launcher persona
 
 ## Arquitetura
 
-Offsets dos emuladores preservados. Laboratório em ota_5, 0xf00000, 1 MiB. VFS em 0x4b0000, reduzida a 0xa50000 bytes. NVS em 0x9000. A imagem de instalação nova contém VFS formatada e vazia; não transportar FAT antigo para o volume menor. Migração lógica de dados de um console existente permanece gate anterior à instalação. Formatação automática em falha de montagem desativada.
+Layout final preserva NVS e VFS completas. Aplicações redistribuídas entre 0x10000 e 0x4b0000; laboratório em ota_5, 0x400000, tamanho 0xb0000. VFS mantém 0x4b0000/0xb50000. Retro-core tem somente 2352 bytes de folga; o empacotador rejeita qualquer excesso. Não usar offsets antigos para atualização individual dos emuladores.
+
+prepare-v1c-update.py monta uma imagem a partir de backup verificado, preservando NVS e VFS byte a byte, substituindo apps/tabela e limpando otadata para iniciar o launcher. Layout antigo incompatível é recusado. Teste offline com dados sintéticos confirmou preservação e recusa de sobrescrita. Ainda falta exercitar com dump real e console.
 
 Menu de opções do RetroGo: Laboratorio. Atalho adicional SELECT+START. No menu do laboratório: soltar as teclas e segurar SELECT+START por 1,5 s para retornar. Dentro de atividade, a combinação retorna primeiro ao menu didático. OTA seleciona a aplicação, seguida de reinício; não há regravação entre aplicativos.
 
@@ -33,22 +35,22 @@ Trabalhos antigos não foram descartados. Diffs de 58 checkouts preservados em a
 ## Artefato local
 
 `firmware/v1c/dist/v1c.bin`, 16777216 bytes.
-SHA256: `1729b09c4d17173f2588de770d79ecaa190a3e5cea88a95d99c55e9d1c91940c`.
+SHA256: `d2da6313cdb8d2d2c00bfc05952c03496cf5cd35fcb940e9f5d6506bfa3eb8b2`.
 
 | Componente | Offset | Bytes |
 |---|---:|---:|
 | bootloader | 0x0 | 20896 |
 | partition-table | 0x8000 | 3072 |
 | launcher | 0x10000 | 834688 |
-| retro-core | 0x140000 | 849616 |
-| snes9x | 0x220000 | 615216 |
-| gwenesis | 0x2d0000 | 996624 |
-| gbsp | 0x3e0000 | 669568 |
-| laboratory | 0xf00000 | 677776 |
-| vfs | 0x4b0000 | 10813440 |
+| retro-core | 0xe0000 | 849616 |
+| snes9x | 0x1b0000 | 615216 |
+| gwenesis | 0x250000 | 996624 |
+| gbsp | 0x350000 | 669568 |
+| laboratory | 0x400000 | 677776 |
+| vfs | 0x4b0000 | 11862016 |
 
 ## Gate físico e preservação de dados
 
 Não executar idf.py flash do projeto didático: ele sugere ota_0 e não representa o pacote integrado. Usar exclusivamente o fluxo documentado após autorização. Backup completo de 16 MiB, hash e exportação lógica de saves/configurações antes de qualquer migração. v1c-device.py bloqueia gravação sem confirmação explícita e verifica hash; backup e recuperação não foram exercitados no console.
 
-Ainda não há comprovação de migração sem perda de uma VFS antiga. A imagem completa substitui NVS e VFS; recuperação restaura o dump integral antigo. Para finalizar: autorizar bancada, preservar/exportar dados, validar migração, testar ida/volta das aplicações, seis blocos, comunicação, persistência, emuladores e GBSP nominal. Não fazer merge na main antes desses gates.
+A imagem genérica de instalação nova substitui NVS e VFS. Para console existente, preparar imagem personalizada preservadora a partir de backup atual; recuperação restaura o dump integral antigo. Preservação comprovada offline; não comprovada em hardware. Para finalizar: autorizar bancada, preservar/exportar dados, validar migração, testar ida/volta das aplicações, seis blocos, comunicação, persistência, emuladores e GBSP nominal. Não fazer merge na main antes desses gates.
