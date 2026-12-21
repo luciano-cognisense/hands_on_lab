@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {webcrypto} from 'node:crypto';
 import {inspectPackage} from '../install.mjs';
-globalThis.crypto=webcrypto;
+if (!globalThis.crypto) Object.defineProperty(globalThis, "crypto", {value: webcrypto, configurable: true});
 const fetchLocal=async url=>{
   const data=await readFile(url);
   return {ok:true,json:async()=>JSON.parse(data),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)};
