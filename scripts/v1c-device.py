@@ -3,7 +3,7 @@
 import argparse,hashlib,json,subprocess,sys
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('action',choices=['backup','restore','install-fresh'])
+p.add_argument('action',choices=['backup','restore','install-fresh','install-preserving'])
 p.add_argument('--port',required=True)
 p.add_argument('--file',type=Path,required=True)
 p.add_argument('--acknowledge-full-flash-replacement',action='store_true')
@@ -19,7 +19,7 @@ else:
  if not a.acknowledge_full_flash_replacement:p.error('Write blocked: explicit acknowledgement required; existing saves/configuration will be replaced')
  data=a.file.read_bytes()
  if len(data)!=0x1000000:p.error('Expected full 16 MiB image')
- if a.action=='restore':
+ if a.action in ('restore','install-preserving'):
   expected=a.file.with_suffix(a.file.suffix+'.sha256').read_text().strip()
  else:
   m=json.loads((a.file.parent/'manifest.json').read_text());expected=m['sha256']
