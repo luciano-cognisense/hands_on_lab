@@ -1,1 +1,0 @@
-/Users/lucianocaminhajunior/esp/esp-idf-v5.3.1/components/mbedtls/mbedtls/library/error.c
