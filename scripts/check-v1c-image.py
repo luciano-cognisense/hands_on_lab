@@ -12,8 +12,8 @@ for off in range(0x8000,0x8c00,32):
  label=b[off+12:off+28].split(b'\0')[0].decode()
  assert label not in parts and start+size<=len(b)
  parts[label]=(kind,sub,start,size)
-assert parts['laboratory']==(0,0x15,0xf00000,0x100000)
-assert parts['vfs']==(1,0x81,0x4b0000,0xa50000)
+assert parts['laboratory']==(0,0x15,0x400000,0xb0000)
+assert parts['vfs']==(1,0x81,0x4b0000,0xb50000)
 for r in m['parts']:
  data=b[r['offset']:r['offset']+r['size']]
  assert hashlib.sha256(data).hexdigest()==r['sha256']
