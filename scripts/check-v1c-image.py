@@ -22,4 +22,19 @@ for r in m['parts']:
   assert r['offset']==start and r['size']<=size
   if kind==0: assert data[0]==0xe9, r['name']
 assert b[0x9000:0xf000]==b'\xff'*0x6000
+# Verify the actual ESP32-S3 button tables, including polarity and pull-ups.
+pins = [4, 6, 7, 21, 14, 15, 16, 17, 18, 8]
+keys = [3, 2, 0, 1, 8, 9, 4, 5, 11, 10]
+for name in ('launcher', 'retro-core', 'snes9x', 'gwenesis', 'gbsp', 'laboratory'):
+    _, _, start, size = parts[name]
+    app = b[start:start+size]
+    if name == 'laboratory':
+        if struct.pack('<10i', *pins) not in app:
+            raise ValueError('Unexpected laboratory button table')
+        continue
+    expected = {1 << key: pin for key, pin in zip(keys, pins)}
+    first = app.find(struct.pack('<5i', 16, 16, 1, 0, 0))
+    if first < 0 or set(struct.iter_unpack('<5i', app[first:first+200])) != {
+            (key, pin, 1, 0, 0) for key, pin in expected.items()}:
+        raise ValueError(f'{name}: unexpected V1B GPIO mapping')
 print('V1C image structure and hashes: OK (not a hardware execution test)')
